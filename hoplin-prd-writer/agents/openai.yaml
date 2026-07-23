@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hoplin PRD Writer"
+  short_description: "Concise Korean PRDs for ClickUp tickets"
+  default_prompt: "Use $hoplin-prd-writer to draft a concise Korean PRD for the specified ClickUp ticket."
