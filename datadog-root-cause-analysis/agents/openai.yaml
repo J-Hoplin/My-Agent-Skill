@@ -1,0 +1,9 @@
+interface:
+  display_name: "Analyze with Datadog"
+  short_description: "Evidence-driven incident root-cause analysis"
+  default_prompt: "Use $datadog-root-cause-analysis to investigate this incident with Datadog and identify the root cause, code location, improvements, and verification plan."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "datadog"
+      description: "Datadog MCP server for observability investigations"
