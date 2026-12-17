@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autonomous Optimize"
+  short_description: "Measure bottlenecks and verify performance improvements"
+  default_prompt: "Use $autonomous-optimize to identify the largest bottleneck, improve it locally, and compare performance and correctness before and after."
