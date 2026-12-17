@@ -27,27 +27,26 @@ Trace how the tool produces each value. Which live query, recorded event, or wor
 
 ## Choose scope and priority
 
-1. Check the project’s actual work records by outcome and affected conditions. If a project tool supplies the current tickets, use those. Do not assume a second tracker. Verify the status of likely matches, including release evidence. Merge equivalent requests even when titles differ. Exclude needs already met in a released version. Link ongoing or merged work to its remaining checks. State any limits on duplicate detection.
+1. Check the project’s actual work records by outcome and affected conditions. If a project tool supplies the current tickets, use those. Do not assume a second tracker. Verify the status of likely matches, including release evidence. Merge equivalent requests even when titles differ. Exclude needs already met in a released version. Link ongoing or merged work to its remaining checks. Scope the claim itself to the records returned, including in the opening sentence. When coverage is partial or unclear, write “no match in the tickets reviewed” and identify the source. Claim there are no duplicates only with exhaustive coverage.
 2. Compare viable alternatives, including keeping current behavior and making a smaller change. Use impact, evidence, dependencies, and cost to classify work as **now, next, or deferred**. Make reversible decisions independently and state why. If measurement comes first, explain which result would favor each option.
 3. Scope the first task around one observable user outcome. Keep implementation and verification together unless release ordering, ownership, or an approval boundary warrants separate tasks. Identify dependencies explicitly.
 4. Resolve factual questions from accessible evidence. Surface only consequential unknowns such as pricing, metric definitions, or access expansion. Give options, a recommendation, and the consequences. Continue independent planning while a decision is open. Leave unassigned owners, dates, and targets unset.
 
-## Deliver the draft
+## Write a decision someone can execute
 
-Open with the recommended decision, supporting evidence, and exclusions. Use as much of the following format as needed for each task.
+Lead with the user outcome and evidence. Bound duplicate claims to records reviewed. When the cause is unverified, make the first task reproduce and isolate the failure. A local microbenchmark can prioritize an investigation, but cannot identify the cause of a production symptom. Defer the choice of fix until the suspected mechanism explains the observed failure.
 
-### [Priority] User outcome
+Use the following compact task format. Fill each applicable line in the user's language. Keep the decision lines even in short answers. Compress background first. Do not output empty placeholders.
 
-- **Current and desired behavior** — audience, reproduction conditions, observable gap, and source.
-- **Scope and constraints** — affected paths, preserved exceptions, prerequisites, or existing ticket.
-- **Acceptance** — given the condition, when the action occurs, what can an observer verify? Cover the ordinary path and a meaningful failure or boundary case. Translate each constraint into an observable check. For data-preserving changes, compare actual records, fields, and values against a trusted reference on the same input. Matching counts alone can hide corruption.
-- **Effect** — comparison group, metric and denominator, observation window, and a countermetric for side effects. If the baseline is missing, specify how to collect it and what decision follows. Use a check that would fail before the fix and pass afterward. Keep local proxy measurements separate from production targets.
+1. **Now** — affected users, observable failure, priority, and primary evidence. Distinguish local observations from production data.
+2. **Scope** — related tickets and remaining work, one explicit exclusion, and the most consequential unknown or blocked source.
+3. **Reproduce** — run the affected user journey on the current build with a representative failing input. State what fails and what trace would confirm or refute the cause. If it cannot be reproduced, specify the observation needed before implementation.
+4. **Accept** — repeat that journey with the same input on the candidate build. Name the failure that must turn into a pass and one boundary case. Check actual records, fields, order, and values against a trusted reference when preserving data. Counts alone are insufficient.
+5. **Protect** — carry over each applicable target and guardrail, with units and population, for the affected path and any related paths. Collect fresh results for each build. A saved snapshot cannot verify new code.
+6. **Measure impact** — adapt this comparison to the task. “Using [production source], compare [metric and denominator] for the same [user or account cohort] within matching [request size or load bands], [duration] before and [same duration] after rollout.” Propose a specific window if none is agreed and label it a proposal. If access is blocked, keep the baseline unknown and explain how to collect it before rollout. Never substitute local data.
+7. **Decide** — specify the observations that justify proceeding and those that mean stop or change course. When an important policy is open, give options and a recommendation without declaring it settled.
 
-For example, if someone asks for a retry button while automatic retry is in progress, inspect the failure and whether users can see recovery status. Determine how duplicate execution is prevented before deciding when manual retry should be available. Add only the uncovered work.
-
-## Check the plan against the evidence
-
-Before handing off, compare the acceptance criteria with the original contract and any discovery brief. Keep every applicable threshold, unit, population, and time window on the affected path, including end-to-end limits when optimizing just one component. Retain safeguards on adjacent paths too. Keep the primary target and its safeguards together even in a short answer. End the draft with a compact decision rule, even under a line limit. Give the baseline source and collection method, the observation window for comparable before/after cohorts, and an explicit "if this happens, stop or change course" condition. If no window is agreed, propose one and label it as a proposal. If a baseline is unavailable, leave its value unknown. Compress background first.
+For a new feature, use the current unmet need in place of a failing case. For a longer brief, group tasks by priority and state common verification criteria once. Follow any requested destination format while retaining the decision and checks.
 
 ## Respect the delivery boundary
 
