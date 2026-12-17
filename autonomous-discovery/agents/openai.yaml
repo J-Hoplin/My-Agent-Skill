@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autonomous Discovery"
+  short_description: "운영 지표와 사용자 피드백으로 우선 해결할 문제를 찾습니다"
+  default_prompt: "$autonomous-discovery 지금 이 프로젝트에서 해결할 가치가 가장 큰 문제를 찾아 근거와 다음 행동을 정해줘."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autonomous Planning"
+  short_description: "흩어진 요구를 검증 가능한 제품 기획과 작업 단위로 정리합니다"
+  default_prompt: "$autonomous-planning 최근 논의와 기존 이슈를 대조해 누락된 요구사항과 우선순위별 태스크를 정리해줘."
