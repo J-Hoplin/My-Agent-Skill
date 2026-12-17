@@ -1,4 +1,4 @@
 interface:
   display_name: "Autonomous Discovery"
   short_description: "Rank project problems by evidence and user impact"
-  default_prompt: "Use $autonomous-discovery to find the highest-impact problem in this project and recommend the first action.."
+  default_prompt: "Use $autonomous-discovery to find the highest-impact problem in this project and recommend the first action."

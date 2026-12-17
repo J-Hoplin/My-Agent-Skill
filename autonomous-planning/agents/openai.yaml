@@ -1,4 +1,4 @@
 interface:
   display_name: "Autonomous Planning"
   short_description: "Turn evidence into product decisions and scoped tasks"
-  default_prompt: "Use $autonomous-planning to compare recent discussions with existing issues and draft the missing tasks in priority order.."
+  default_prompt: "Use $autonomous-planning to compare recent discussions with existing issues and draft the missing tasks in priority order."
