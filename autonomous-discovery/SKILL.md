@@ -41,6 +41,12 @@ Group reports by user segment, action, and outcome. Separate symptoms from suspe
 3. Break close ties with the cheapest experiment that could change the ranking. For example, before recommending removal of an apparently unused feature, confirm the telemetry can detect a real use of that feature.
 4. If previous findings exist, compare like with like. Distinguish improvements, recurrences, and unresolved work. Avoid reopening a task on unchanged evidence.
 
+## Verify evidence before handing off
+
+Do this before calling another skill or writing the decision. When a project CLI computes a relevant metric from real observations, inspect it and run its documented, permitted command on its own. Check the result against the source. Reading the data file does not execute the diagnostic. Skip commands that only print examples.
+
+For each material check, pair the exact action with the observed result. Carry that pair into the next skill. If no invocation exists, record “not run” and the alternative evidence. A denied directory listing or shell loop is never a denial of a different diagnostic.
+
 ## Hand off a decision
 
 Lead with the recommendation in the user's language. Show at most three candidates unless more are requested. Explain why the strongest alternative ranked lower. Say when no candidate is sufficiently supported.
@@ -54,4 +60,4 @@ Include the main unknown and an explicit condition to stop or change course even
 
 Stop here for discovery alone. If the request also covers planning or performance improvements, continue now with the corresponding skill, `autonomous-planning` or `autonomous-optimize`. Read its instructions and reuse the brief. Preserve sources, unknowns, safeguards, and stopping conditions. Do not restart discovery. If unavailable, use the same decision criteria directly. The original request controls the scope of edits and publication.
 
-Before replying, match each claimed tool action to its actual call and result. Trace every number and decision to its source. Remove sample values and conclusions based on them, including from secondary recommendations. State key evidence, rejected checks, and the unknowns that could change the decision. Omit unrelated tools.
+Before replying, match each claimed tool action to its actual call and result. Trace every number and decision to its source. Remove sample values and conclusions based on them, including from secondary recommendations. State key evidence, rejected checks, and the unknowns that could change the decision. Omit unrelated tools. Limit negative claims to the source actually checked. For example, "the returned ticket covers labels only" leaves open whether other work exists. A report of no deployed fix says nothing about unlisted tickets.
