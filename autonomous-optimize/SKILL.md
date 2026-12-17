@@ -1,44 +1,44 @@
 ---
 name: autonomous-optimize
-description: "Find and improve performance and resource bottlenecks across a system. Use for 전반적인 성능 개선, CPU·메모리·DB·비용 최적화, latency, throughput or iterative benchmarking. Measures baseline, changes one cause and compares again. Diagnosis stays read-only when requested. Skip for product discovery or unrelated cleanup."
+description: "Find and improve performance and resource bottlenecks across a system. Use for latency, throughput, CPU, memory, database load, cost reduction, or iterative benchmarking. Measures the baseline, changes one cause at a time, and compares again. Keep diagnostic requests read-only. Skip for product discovery and unrelated cleanup."
 ---
 
-# 측정으로 병목을 고르고 개선하기
+# Find the bottleneck and verify the improvement
 
-목표가 넓어도 사용자가 병목을 먼저 지목할 필요는 없다. 실제로 기다리는 시간이나 같은 결과를 내는 데 드는 자원에서 출발한다. 짧게 결론을 보고하고 실험 근거를 남긴다.
+When the goal is broad, choose a user-visible wait or a resource cost for equivalent work. Identify the bottleneck independently. Report the outcome concisely and preserve the evidence behind each decision.
 
-## 1. 어디부터 바꿀지 고른다
+## 1. Choose where to intervene
 
-- 대상 프로젝트의 지침, 사용자 요청, 허용된 환경과 예산을 확인한다. 조사만 요청받았다면 읽기 전용으로 원인과 실험 설계까지 진행한다. 개선을 요청받았다면 허용된 로컬 범위에서 구현과 검증까지 수행한다. 운영 부하 시험, 운영 변경, 커밋, 푸시, 게시, 배포는 별도 권한 없이 실행하지 않는다.
-- 기존 지표와 프로파일, 사용자 흐름, 코드 경로를 연결한다. 관측 도구가 없다면 실제 진입점에서 재현 가능한 대표 시나리오를 직접 찾는다. 화면 대기 → 네트워크 → 서버 → 저장소 → 백그라운드 처리 중 어디에 시간이 쓰이는지 추적한다. 프로파일링 비용은 비교 수치에서 분리한다.
-- 지연은 대기 구간과 영향 사용자 수, 리소스는 작업당 비용과 실행 빈도를 함께 본다. 프로세스 CPU 사용률과 요청당 CPU 시간을 구분한다. 이미 진행 중인 개선과 겹치면 남은 병목으로 좁힌다. 가장 영향이 크고 검증 가능한 후보를 고르고 차순위가 밀린 이유를 밝힌다.
+- Check project instructions, requested scope, permitted environments, and budget. For diagnosis alone, investigate read-only and propose an experiment. For an improvement request, implement and verify within the authorized local scope. Production load tests, operational changes, commits, pushes, publication, and deployment require corresponding authorization.
+- Connect existing telemetry, profiles, user journeys, and code. When observability tools are unavailable, find a reproducible scenario starting at a real entry point. Trace the critical path across rendering, network, server, storage, and background work. Keep profiling overhead out of comparison runs.
+- For latency, weigh time lost and affected users. For resource use, consider cost per operation and frequency. Distinguish process utilization from CPU time per request. Check active work for overlap. Pick the most consequential testable candidate and explain why the runner-up can wait.
 
-## 2. 비교 방법을 먼저 고정한다
+## 2. Fix the comparison before changing code
 
-| 항목 | 정할 것 |
+| Decision | What to pin down |
 |---|---|
-| 목표 | 한 번에 주 지표 하나, 단위와 방향, 시작·종료 사건, 의미 있는 최소 변화량 |
-| 부하 | 같은 입력·권한·동시성·반복 수·버전 조건, 빌드 모드와 예열. 캐시 적중과 미적중은 분리 |
-| 정확성 | 실제 완료한 작업 수, 응답 내용과 결과 동등성, 권한 경계, 오류·재시도·시간 초과 |
-| 부작용 | 다른 계층의 CPU·메모리·쿼리·비용, 첫 표시 이후 조작 지연, 전체 작업 완료 시간 |
-| 종료 | 사용자 목표와 예산, 회귀 조건, 유의미한 다음 가설이 없을 때의 중단 조건 |
+| Goal | One primary metric per experiment, unit, direction, start and end events, smallest useful change |
+| Workload | Same input, permissions, concurrency, repetitions, toolchain, build mode, and warmup. Separate cache hits and misses |
+| Correctness | Completed operations, equivalent outputs, authorization boundaries, errors, retries, and timeouts |
+| Side effects | CPU, memory, queries, and costs in other components, time to interaction, full completion time |
+| Stop conditions | User targets, budget, regression limits, and when the remaining hypotheses no longer justify another run |
 
-사용자 기준과 기존 SLO를 우선한다. 없으면 변경 전 반복 측정의 변동 폭과 체감 효과를 근거로 실험용 기준을 잡고 가정임을 밝힌다. 실패하는 기존 동작도 기록한다. 재현되지 않으면 측정 경로와 입력부터 점검한다. 측정이 불가능한 상태에서는 추측성 변경을 쌓지 않는다.
+Prefer the user's targets and existing service objectives. Otherwise set a provisional criterion grounded in repeated baseline variation and practical impact. Label assumptions and record existing failures. Check the measurement path and workload when the symptom cannot be reproduced. Avoid stacking speculative changes without a working comparison.
 
-예를 들어 첫 카드가 빨리 보여도 수치가 틀리거나 필터를 늦게 쓸 수 있다면 성공으로 볼 수 없다. 합산 CPU가 줄어도 인증 경로 부하가 특정 서버 한도를 넘는지 확인한다.
+For example, an earlier first card is useful only if its values remain correct and filters become usable within the agreed limit. When aggregate CPU falls, check whether authentication now exceeds capacity on a single service.
 
-## 3. 한 번에 한 가설을 검증한다
+## 3. Test one hypothesis at a time
 
-1. 변경 전 기준을 보존한다. 이번 가설이 맞으면 어떤 관측이 얼마나 달라질지 적는다. 불필요한 작업 제거, 중복 제거, 처리량 축소, 지연 실행, 제한된 병렬화, 단위 비용 절감 순으로 적합한 방법을 살핀다.
-2. 원인을 소유한 지점만 바꾼다. 동일한 조건에서 이전 버전 A와 후보 B를 번갈아 실행한다. 순서 효과를 줄이도록 AB와 BA를 섞는다. 실행별 지표와 오류, 처리 건수, 결과 비교를 기록한다. 꼬리 지연은 각 실행마다 충분한 요청에서 구한다.
-3. 영향을 받는 회귀 검증을 실행한다. 결과 동등성과 부작용 기준을 충족하고 반복 변동을 넘는 이득이 있을 때만 채택한다. 실패하거나 불분명하면 이번 실험에서 직접 만든 변경만 안전하게 분리해 되돌린다. 기존 작업이나 다른 사람의 수정은 보존한다.
-4. 채택한 버전을 다음 기준으로 삼는다. 기각한 가설을 기록해 되풀이하지 않는다. 목표 달성, 예산 소진, 더 검증할 가치가 있는 가설 부재, 재현 불가 중 하나면 멈춘다. 종료 시 최초 기준과 최종 상태를 직접 비교한다. 실험별 개선율을 더하지 않는다.
+1. Preserve the baseline. Predict which observation should move and why. Consider removing unnecessary work, deduplicating it, doing less, deferring it, bounding concurrency, or reducing unit cost.
+2. Change the narrowest point that owns the cause. Interleave baseline A and candidate B under identical conditions. Mix AB and BA order to reduce drift. Record each run's measurements, errors, work completed, and output comparison. Compute tail latency from enough requests within each run.
+3. Run the affected regression checks. Keep a change only when outputs and safeguards pass and the gain exceeds ordinary variation. When it fails or remains inconclusive, isolate and undo only the current experiment's edits. Preserve concurrent and pre-existing work.
+4. Use accepted changes as the next baseline. Record rejected hypotheses to avoid repeating them. Stop when the target is met, the budget is spent, no worthwhile hypothesis remains, or reproduction is blocked. Compare the final state directly against the original baseline. Never sum improvement percentages across experiments.
 
-설치되어 있다면 pstack의 `benchmark-checklist`와 `poteto-mode` 내 Hillclimb의 검증 원칙을 참고한다. 실행 환경에 없는 명령이나 별도 권한을 가정하지 않는다.
+If installed, consult pstack's `benchmark-checklist` and the Hillclimb playbook in `poteto-mode` for measurement principles. Use only available tools and explicitly granted permissions.
 
-## 선택 도구
+## Optional comparison tool
 
-기존 벤치마크에 판정 방법이 있으면 우선한다. 없으면 [scripts/compare.py](scripts/compare.py)를 Python 3.8 이상으로 실행할 수 있다. 스킬 폴더를 기준으로 경로를 해석한다. 아래는 밀리초 단위 지연을 비교하는 입력 예시다.
+Prefer an existing benchmark's decision procedure. Otherwise use [scripts/compare.py](scripts/compare.py) with Python 3.8 or newer. Resolve the script relative to this skill directory. The example compares latency in milliseconds.
 
 ```csv
 pair,before,after,work_before,work_after,errors_before,errors_after,outputs_match,guards_ok
@@ -53,12 +53,12 @@ pair,before,after,work_before,work_after,errors_before,errors_after,outputs_matc
 python3 scripts/compare.py runs.csv --direction lower --min-gain 5
 ```
 
-파일마다 같은 부하와 지표로 독립된 측정 쌍을 5개 이상 넣는다. `work_*`는 완료한 사용자 작업 수다. 처리량은 고정된 작업량을 처리한 초당 건수로 계산하고 `higher`를 쓴다. 두 플래그는 실제로 결과 동등성과 부작용 기준을 각각 확인한 경우에만 1이다. 미확인은 0으로 처리한다.
+Use one file per metric and workload, with at least five independent pairs. Set `work_*` to completed user operations. For throughput, time a fixed amount of work, express the result in operations per second, and use `higher`. Set each flag to 1 only after verifying output equivalence or the agreed safeguards respectively. Use 0 for an unknown check.
 
-- 종료 0 `CANDIDATE` — 쌍별 개선량의 중앙값이 중앙절대편차(MAD)와 최소 변화량을 모두 넘고 80% 이상의 쌍이 최소 변화량을 넘었다. 통계적 유의성이나 최종 채택을 보장하지 않는다.
-- 종료 1 `NO_CLEAR_GAIN` — 악화 또는 개선 근거 부족. 원자료에서 방향과 편차를 확인한다.
-- 종료 2 `INVALID` — 오류 발생, 작업량 불일치, 검사 실패, 표본 부족 또는 입력 오류. 이 도구는 오류가 없는 고정 작업량 실험용이다. 실패한 표본만 골라 빼지 않는다.
+- Exit 0, `CANDIDATE`. Median paired gain exceeds both the median absolute deviation (MAD) of paired gains and the minimum useful change. At least 80% of pairs exceed that minimum. This descriptive screen cannot establish statistical significance or authorize acceptance.
+- Exit 1, `NO_CLEAR_GAIN`. The metric regressed or the evidence is weak. Inspect direction and variability in the raw measurements.
+- Exit 2, `INVALID`. Errors, unequal work, failed checks, insufficient pairs, or malformed input. This tool is for error-free, fixed-workload comparisons. Never drop failed samples to obtain a pass.
 
-## 보고
+## Report
 
-채택·기각·판단 보류 중 하나로 시작한다. 사용자의 언어로 전후 수치와 단위, 비교 횟수·범위, 부작용과 검증 결과, 재현 명령 또는 근거 위치를 붙인다. 실제 운영과 모사한 로컬 결과를 구분한다. 남은 병목이 있으면 다음 실험 하나를 고른다. 반복해서 발생한 실수는 구조나 자동 검사로 막을 수 있는지도 함께 판단한다.
+Lead with keep, reject, or inconclusive in the user's language. Include before and after values with units, sample count and range, side effects, regression results, and a reproducible command or evidence location. Distinguish simulated local results from production observations. Identify the next useful experiment if a bottleneck remains. For recurring mistakes, consider a structural fix or an automatic check.

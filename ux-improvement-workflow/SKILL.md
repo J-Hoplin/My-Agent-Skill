@@ -1,6 +1,6 @@
 ---
 name: "ux-improvement-workflow"
-description: "Workflow for improving the UX of an existing screen or feature. Sharpens the situation and pain points the user defines with evidence from Slack, Datadog RUM, logs and code, maps where user groups' needs overlap and conflict, agrees on a direction, defines metrics that show whether the change worked, and builds a mockup only on request with the existing design system. Use whenever the conversation turns to UX or usability improvement, a screen that is hard or annoying to use, usage-pattern or RUM analysis, measuring the effect of a UX change, or reworking the UI/UX of a specific page, even if the user never names the skill. Also for Korean requests such as UX 개선, 사용성 개선, 화면이 불편하다, 사용 패턴 분석, 개선 효과 측정."
+description: "Workflow for improving the UX of an existing screen or feature. Sharpens the situation and pain points the user defines with evidence from Slack, Datadog RUM, logs and code, maps where user groups' needs overlap and conflict, agrees on a direction, defines metrics that show whether the change worked, and builds a mockup only on request with the existing design system. Use whenever the conversation turns to UX or usability improvement, a screen that is hard or annoying to use, usage-pattern or RUM analysis, measuring the effect of a UX change, or reworking the UI/UX of a specific page, even if the user never names the skill. Match equivalent requests in Korean."
 ---
 
 # UX Improvement Workflow
@@ -21,7 +21,7 @@ The "Writing rules" section at the end applies to every output at every stage: c
 - **Report the core, and give detail only when the user asks.** Each reply carries the conclusion, the few facts that support it, and the question the user has to answer. A long reply buries that question. Leave out breakdowns, implementation detail (component names, API fields, file paths), and secondary findings, and say in one line that they are available. When the user asks for more, give it in full.
 - **Check what a screen shows before saying it.** A statement that a screen has or lacks something is written only after reading the component that renders that screen, or looking at the screen itself. A leftover type, label key, or unused query in the code does not show that something is on screen. When neither the code nor the screen can be reached, ask the user to connect the repository or the app, or to send a screenshot, and name the statement that is waiting on it. Do not write such a statement as a guess.
 - **Reply in the user's language.**
-- **Use these terms when replying in Korean**, so the same thing has the same name in every reply: lens = 관점, pain point = 페인포인트, evidence = 근거, contact point = 접점, conflict = 충돌, baseline = 기준선, current value = 현재 값, decisions needed = 결정 필요, concerns = 우려, measured / estimated / stated = 측정 / 추정 / 발언, not verified = 확인 못 함, also found = 추가로 발견한 것, instrumentation needed = 계측 필요.
+- For Korean replies, read the [Korean output vocabulary](assets/ko-vocabulary.md) and use its preferred terms, word lists, and examples consistently.
 
 Skip stages the conversation has already completed. If the user comes back after release asking whether things improved, go straight to stage 9.
 
@@ -324,33 +324,28 @@ English:
 - Adverbs to cut when they add nothing: just, literally, honestly, simply, actually, truly, fundamentally, importantly, crucially, inherently, inevitably
 - Phrases to cut when they delay the point: it's worth noting, it's important to note, at the end of the day, when it comes to, at its core, in today's world, in the age of, in the world of, the reality is, the truth is, in terms of, with regard to, in order to, going forward, in this article, let's dive in
 
-Korean:
-
-- Banned: 혁신적인, 획기적인, 강력한, 탁월한, 원활한, 견고한, 다각적인, 포괄적인, 심층적인, 차별화된, 극대화, 패러다임, 게임 체인저
-- Cut when used without concrete content: 최적화, 고도화, 효율화, 활용, 시너지
-- Adverbs to cut when they add nothing: 사실, 솔직히, 정말, 단순히, 그저, 근본적으로, 본질적으로, 궁극적으로, 결국, 무엇보다, 필연적으로
-- Phrases to cut when they delay the point: 핵심은, 중요한 점은, ~에 주목할 필요가 있습니다, ~라는 점이 중요합니다, ~라고 할 수 있습니다, ~에 있어서, ~의 관점에서, ~측면에서, 결론적으로, 요약하자면, 정리하면, 한마디로, 살펴보겠습니다, 알아보겠습니다, 오늘날, ~의 시대에
+For Korean text, apply the word lists in [Korean output vocabulary](assets/ko-vocabulary.md).
 
 ### Patterns to cut
 
-Each pattern applies in both languages. Korean forms are given where they differ.
+Apply each pattern in both languages. See [Korean examples](assets/ko-vocabulary.md) for local equivalents.
 
-- **Binary contrast.** "This is not X. It's Y." / "It's not just X but Y." / "A가 아니라 B입니다", "단순히 A가 아니라 B", "A를 넘어 B로". State Y directly.
-- **Throat-clearing openers.** "Here's the thing", "Let me be clear", "The uncomfortable truth is" / "분명히 말씀드리면", "솔직히 말해". Cut and state the point.
-- **Faux-insight setups.** "What most people get wrong", "Here's what nobody tells you" / "많은 사람들이 놓치는 부분은". Cut the setup and make the claim.
+- **Binary contrast.** "This is not X. It's Y." / "It's not just X but Y." State Y directly.
+- **Throat-clearing openers.** "Here's the thing", "Let me be clear", "The uncomfortable truth is". Cut and state the point.
+- **Faux-insight setups.** "What most people get wrong", "Here's what nobody tells you". Cut the setup and make the claim.
 - **Colon reveals.** A noun phrase, a colon, then a dramatic reveal. Rewrite as a plain sentence. Colons are for lists, labels, and quotes.
-- **Superficial analysis.** Trailing clauses such as "highlighting", "underscoring", "reflecting" / "~하며 ~을 보여줍니다", "~을 시사합니다". Write the real consequence.
-- **Importance puffery.** "Marks a pivotal moment", "plays a vital role", "stands as a testament" / "전환점이 됩니다", "핵심적인 역할을 합니다". State the fact.
-- **Interpretive metadiscourse.** "The key point is", "As you can see", "This distinction matters", "In other words" / "이 구분이 중요합니다", "보시다시피", "다시 말해". Delete when the point is already clear.
-- **Weasel attribution.** "Experts agree", "studies show", "many argue" / "전문가들은", "연구에 따르면". Name the source or cut the claim.
-- **Fake-strong verbs.** "Serves as", "functions as" / "~로서 기능합니다", "~의 역할을 수행합니다". Use "is" and "has".
+- **Superficial analysis.** Trailing clauses such as "highlighting", "underscoring", "reflecting". Write the real consequence.
+- **Importance puffery.** "Marks a pivotal moment", "plays a vital role", "stands as a testament". State the fact.
+- **Interpretive metadiscourse.** "The key point is", "As you can see", "This distinction matters", "In other words". Delete when the point is already clear.
+- **Weasel attribution.** "Experts agree", "studies show", "many argue". Name the source or cut the claim.
+- **Fake-strong verbs.** "Serves as", "functions as". Use "is" and "has".
 - **Synonym cycling.** When the clear word is right, repeat it.
 - **Negative listing.** "Not a X. Not a Y. A Z." Say Z.
 - **Dramatic fragmentation.** "That's it. That's the whole thing." Use complete sentences.
 - **Robotic rhythm.** Avoid repeated sentence shapes, identical paragraph structures, and stacked short fragments.
-- **Rhetorical setups.** "What if I told you", self-answered questions / "왜 그럴까요? 바로 ~때문입니다". Make the point.
+- **Rhetorical setups.** "What if I told you", self-answered questions. Make the point.
 - **Fake-profound kickers.** A final line that turns the point into a metaphor or aphorism. Delete it and end on the most concrete sentence.
-- **Summary-recap endings.** "In conclusion", "Overall" / "결론적으로", "종합하면", followed by a restatement. End on the last concrete point or the next action.
+- **Summary-recap endings.** "In conclusion", "Overall", followed by a restatement. End on the last concrete point or the next action.
 - **Formatting slop.** Emoji in headings, bold scattered mid-sentence, bullets where two sentences would do, a heading over a two-sentence section.
 - **Em dashes.** None in short text. One or two at most in long text.
 

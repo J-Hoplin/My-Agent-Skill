@@ -1,24 +1,19 @@
 # Backend Tech Note
 
-## 무엇을 도입했는가
-- {도입한 기술/패턴/접근 방식} 입니다.
-- {적용 범위/흐름 변화} 입니다.
+## What changed
+- {Technology, pattern, or approach introduced}
+- {Affected scope and changes to the execution flow}
 
-## 왜 필요했는가
-- {기존 방식의 한계 1} 입니다.
-- {기존 방식의 한계 2} 입니다.
+## Why it was needed
+- {Limitations of the previous approach}
 
-## 대안 비교 및 선택 이유
-- {대안 A 장점} 입니다.
-- {대안 A 단점} 입니다.
-- {대안 B 장점} 입니다.
-- {대안 B 단점} 입니다.
-- {최종 선택 이유} 입니다.
+## Alternatives and decision
+- {Option A and its tradeoffs}
+- {Option B and its tradeoffs}
+- {Reason for the final choice}
 
-## 적용 결과
-- {해결된 문제/개선된 점 1} 입니다.
-- {해결된 문제/개선된 점 2} 입니다.
+## Results
+- {Problems resolved and measured improvements}
 
-## 참고
-- {주의사항/운영 포인트/적용 범위} 입니다.
-
+## Operational notes
+- {Cautions, operating guidance, and scope limits}

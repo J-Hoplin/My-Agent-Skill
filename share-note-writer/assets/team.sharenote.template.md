@@ -1,26 +1,25 @@
 # Task Summary Note
 
-## 개요
-- {어떤 내용에 대한 것인지} 입니다.
-- {영향을 받은 핵심 모듈} 입니다.
+## Overview
+- {What the task covers}
+- {Main areas affected}
 
-## 진행된점
-### As-Is
-- {As Is} 입니다.
+## Changes
+### Before
+- {Previous behavior}
 
-### To-Be
-- {To Be} 입니다.
+### After
+- {Current behavior}
 
-### 개선 내용
-- {개선 내용(가능하면 수치화)} 입니다.
+### Improvements
+- {Quantify the improvement when possible}
 
-### 신규 기능
-- {신규 기능 스펙 요약} 입니다.
+### New features
+- {Summarize the new capabilities}
 
-### Request/Response 예시
+### Request and response example
+Replace the sample with a relevant request and response using safe values.
 
 ```json
-{
-}
+{}
 ```
-

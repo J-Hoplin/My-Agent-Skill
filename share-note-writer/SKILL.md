@@ -48,10 +48,10 @@ If it is ambiguous whether a doc is required, ask the user before generating it.
 
 ## Common rules (apply, but do not copy into the output)
 
-- Add style constraints: all bullet points must end with “~입니다/합니다”.
+- End each bullet with a formal Korean declarative ending (imnida or hamnida).
 - Response Spec must include a JSON example.
-- The “주의사항 / Breaking Change” section must include a mandatory “동작 원리” explanation.
-- When “케이스별 평가” is used, it must follow the fixed order: **조건 → 대상 → 수집 → 결과** and must include a Default case.
+- Explain how the feature works whenever you describe cautions or breaking changes.
+- For a case-by-case evaluation, use **condition → target → collection → result** in that order. Include a default case.
 
 ## Frontend sharenote: case-based vs general behavior
 
@@ -60,12 +60,12 @@ Some frontend integrations require case-based behavior documentation (e.g., resp
 Rules:
 
 - If the task introduces behavior that differs by **input conditions**, use the **case-based format**.
-- If behavior does not vary meaningfully by conditions, write a **general “동작 원리”** explanation instead.
+- If behavior does not vary meaningfully by conditions, give one general explanation of how the feature works.
 - In either case, keep the content tied to this task’s `spec.md` scope.
 
 ## Templates
 
-Use these templates (Korean outputs):
+Use these English outlines to write the final notes in Korean. Translate headings and prose, preserve API identifiers and literal values, and replace all placeholders with verified details.
 
 - `assets/frontend.sharenote.template.md`
 - `assets/backend.sharenote.template.md`
