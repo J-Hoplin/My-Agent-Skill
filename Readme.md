@@ -83,6 +83,23 @@ These three skills work with the evidence available to the agent. External conne
 | [datadog-root-cause-analysis](datadog-root-cause-analysis/SKILL.md) | Uses Datadog MCP in read-only mode to correlate logs, traces, metrics, and deployments. Separates the likely trigger from downstream symptoms and lists gaps in the evidence. | “Compare checkout API latency before and after yesterday’s deployment. Where did the slowdown start?” |
 | [github-issue-agent](github-issue-agent/SKILL.md) | Triages GitHub issues assigned to you, groups duplicates, and checks whether each issue is actionable. Isolates approved work in separate Git worktrees and asks before pushing. | “Group my open issues by underlying bug and show me which ones you can reproduce.” |
 
+### Analyze with Datadog
+
+Codex displays this skill as **Analyze with Datadog**. Use `datadog-root-cause-analysis` to install or invoke it. If you installed all ten skills, skip this command.
+
+```sh
+npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill datadog-root-cause-analysis -y
+```
+
+Connect Datadog MCP with read access in the agent you use. Include the service, environment, region, and incident window with its time zone so the agent can compare the same population across signals.
+
+| Agent | Example |
+| --- | --- |
+| Codex | `$datadog-root-cause-analysis Investigate checkout-api 502s in prod, us-east-1, from 09:00 to 09:30 UTC on 2026-12-10. Compare with the previous 30 minutes.` |
+| Claude Code | `/datadog-root-cause-analysis Trace the checkout-api latency spike in prod, us-east-1, from 09:00 to 09:30 UTC on 2026-12-10. Which dependency delayed requests?` |
+
+The investigation is read-only. The [report](datadog-root-cause-analysis/references/report-contract.md) separates confirmed facts from hypotheses and proposes checks to verify a fix.
+
 ## UX and interface design
 
 | Skill | What it does | Example request |
