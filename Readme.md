@@ -26,6 +26,16 @@ npx skills add J-Hoplin/My-Agent-Skill
 
 To preview the catalog without installing, run `npx skills add J-Hoplin/My-Agent-Skill --list`. Omit `-g` to install in the current project. Omit `-y` to review the selections before installation.
 
+### Recommended companion: pstack
+
+We recommend installing [pstack](https://github.com/cursor/plugins/tree/main/pstack) alongside these skills for performance work. When available, `autonomous-optimize` uses its `benchmark-checklist` to check measurement quality and the Hillclimb playbook in `poteto-mode` to test one change at a time. The workflow also runs without pstack.
+
+If you already use the pstack plugin, skip this step. Otherwise, install the pstack skills globally for Codex and Claude Code with a separate command.
+
+```sh
+npx skills add https://github.com/cursor/plugins/tree/main/pstack/skills -g -a codex claude-code --skill '*' -y
+```
+
 ## Start with a goal
 
 Use [autonomous-workflow](autonomous-workflow/SKILL.md) when a request spans several steps. It chooses the relevant skills and carries evidence, constraints, and verification criteria from one step to the next. For a single task, pick a skill from the tables below.
@@ -77,7 +87,7 @@ Investigations stay read-only. If you leave the outcome open, the workflow propo
 
 Use any of the three on its own. If discovery identifies a measurable bottleneck, pass the findings to `autonomous-optimize`. If customers need different outcomes, use `autonomous-planning` to compare options and define the first deliverable.
 
-These three skills work with the evidence available to the agent. External connectors and pstack are optional. The [measurement comparison script](autonomous-optimize/scripts/compare.py) requires Python 3.8 or later. The skills follow the permissions you grant and the rules of the target repository. They do not schedule recurring runs.
+These three skills work with the evidence available to the agent. External connectors are optional. The [measurement comparison script](autonomous-optimize/scripts/compare.py) requires Python 3.8 or later. The skills follow the permissions you grant and the rules of the target repository. They do not schedule recurring runs.
 
 ## Incident investigation and development
 
