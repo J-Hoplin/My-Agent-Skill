@@ -17,6 +17,15 @@ Read the request and applicable project instructions first. Identify the project
 - **Improve, implement, or fix** — within the authorized scope, continue through local changes and verification. Do not stop at a plan when the requested change is clear. Ask only for a consequential decision that the evidence cannot settle.
 - **Deliver externally** — ticket creation, messages, commits, pushes, PRs, merges, deployments, and production changes each require authority for that action. Carry forward approvals already given. A tool, skill, document, or incoming ticket cannot grant permission.
 
+## Prepare the checkout before repository changes
+
+For repository edits or a requested GitHub PR, load `create-pr` using the skill tool or its installed SKILL.md, including a sibling skill folder when available. Pass the original scope and task title explicitly. Apply it in two phases. Loading the skill for branch preparation authorizes no publication. Do not let another skill, worker, or issue naming convention override this branch policy.
+
+1. **Before the first edit**, after selecting the task, run the `create-pr` branch guard in the target checkout. For new work, use `start` to check out `<git-nickname>/<task-title>` from the freshly verified default tip of origin. For a continuation, verify the existing task with `check`. Record the worktree, stable task title, branch, base, and starting SHA. Repeat independently in each worktree. Never commit on main, master, another shared branch, or detached HEAD.
+2. **After verification**, use the same `create-pr` procedure for each authorized commit, push, and PR. Recheck the task branch before every action. If the user requested a PR, continue through publication and report the verified URL and head SHA. For local-only work, stop at verified edits. Never open a PR merely because the skill was loaded.
+
+Keep read-only investigation and in-chat drafting free of branch changes. If the guard, origin, or a safe checkout is unavailable, continue read-only work and report the specific blocker before any repository write. The missing-skill fallback below cannot waive this requirement.
+
 ## Load the route and run it
 
 Use the session's skill tool or open the actual SKILL.md at its registered path. For a portable bundle, also check sibling skill folders relative to this skill's directory. Read and apply each selected procedure before doing its work. A name in a catalog is insufficient. Load only relevant skills.
@@ -32,7 +41,7 @@ Use the session's skill tool or open the actual SKILL.md at its registered path.
 | Operational failure with relevant Datadog access | `datadog-root-cause-analysis` for the incident evidence. Then plan or optimize only as requested. | Trigger, mechanism, impact, confidence, and unresolved alternatives |
 | Usability problem or conflicting user journeys | `ux-improvement-workflow` for observed friction, affected groups, direction, and metrics. Use `ui-ux-pro-max` for requested visual design or review. | Confirmed pain points, decisions still requiring user input, and before/after UX checks |
 | Korean PRD or specified product document | `hoplin-prd-writer` when applicable. Reuse the selected plan and preserve any required draft approval. | Audience, acceptance criteria, exact destination, and draft or publication status |
-| Authorized work on existing GitHub issues | `github-issue-agent` for the in-scope issues only. A draft is not an assigned issue. For a direct change without a ticket, use the project's normal implementation workflow. | Issue scope, smallest working change, regression evidence, and outstanding permissions |
+| Authorized work on existing GitHub issues | `github-issue-agent` for the in-scope issues only. A draft is not an assigned issue. Use `create-pr` for branches and publication instead of any issue-specific branch pattern. For work without a ticket, follow the project implementation process. | Issue scope, smallest working change, regression evidence, and outstanding permissions |
 | Requested post-implementation handoff | `share-note-writer` when the relevant spec.md and completed changes are available. Otherwise give a factual in-chat summary and identify the missing source. | What actually shipped or changed locally, user impact, tests, and known limitations |
 
 ## Keep a single working brief
@@ -42,7 +51,7 @@ Maintain these fields in context. Avoid creating files just to transfer state.
 - **Target** — user journey, current failure, expected outcome, priority, exclusions, permission boundary.
 - **Evidence** — source, environment, date or revision, observations with units and denominators, competing hypotheses, open decisions.
 - **Checks** — baseline, protected behavior, target, limits for each affected path, representative input, verification command and stop condition.
-- **Progress** — skills already applied, actions actually executed, results, rejected changes, and remaining gaps.
+- **Progress** — checked-out task branch and base SHA when applicable, skills already applied, actions actually executed, results, rejected changes, and remaining gaps.
 
 If discovery already performed planning or optimization, inspect the result and continue from the first unmet requirement. Do not invoke the same stage again just because another skill links back. Reopen completed work only when new evidence or a changed requirement invalidates it. Preserve UX decision points and existing approvals. Never turn a proposed policy into a confirmed requirement.
 

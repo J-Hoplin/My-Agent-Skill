@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create PR"
+  short_description: "Guard task branches and open verified pull requests"
+  default_prompt: "Use $create-pr to verify the task branch, review the changes, and open a pull request."

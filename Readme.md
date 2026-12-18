@@ -1,18 +1,18 @@
 # My Agent Skills
 
-These ten skills help you decide what to work on, investigate a problem, or turn a decision into a change the team can verify. Each skill name links to its instructions.
+These eleven skills help you decide what to work on, investigate a problem, or turn a decision into a change the team can verify. Each skill name links to its instructions.
 
 ## Install with npx
 
 With Node.js and npm installed, choose one of the following options. The [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) reads the skills directly from this repository.
 
-**Install the four autonomous skills** for Codex and Claude Code across all projects. This includes the workflow, discovery, planning, and optimization.
+**Install the four autonomous skills and Create PR** for Codex and Claude Code across all projects. The workflow uses `create-pr` to prepare a task branch before repository edits, even for local-only changes.
 
 ```sh
-npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill 'autonomous-*' -y
+npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill 'autonomous-*' --skill create-pr -y
 ```
 
-**Install all ten skills** for both agents, including the UX, incident, and documentation skills.
+**Install all eleven skills** for both agents, including the UX, incident, and documentation skills.
 
 ```sh
 npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill '*' -y
@@ -54,13 +54,15 @@ flowchart TD
     P -.->|Korean PRD| A["hoplin-prd-writer"]
     U -.->|Visual design| V["ui-ux-pro-max"]
     P -.->|Assigned issue| G["github-issue-agent"]
-    G --> T["Verify the change"]
-    O --> T
+    G --> B["create-pr<br/>Check out the task branch"]
+    O --> B
+    B --> T["Implement and verify"]
     T -.->|Try another hypothesis| O
+    T -.->|PR requested| PR["create-pr<br/>Check branch and open PR"]
     T -.->|Requested handoff| S["share-note-writer"]
 ```
 
-The workflow stops at the outcome you request. A task draft ends at planning. A local performance fix includes a baseline, a change, and a comparison of speed and correctness. If a companion skill is missing, the workflow continues with the guidance and evidence available.
+The workflow stops at the outcome you request. A task draft ends at planning. A local performance fix includes a baseline, a change, and a comparison of speed and correctness. If the branch guard is unavailable, the workflow can still investigate and plan, but it stops before editing the repository.
 
 Investigations stay read-only. If you leave the outcome open, the workflow proposes one next step in chat. Publishing, merging, and deployment each require permission.
 
@@ -82,10 +84,25 @@ These three skills work with the evidence available to the agent. External conne
 | --- | --- | --- |
 | [datadog-root-cause-analysis](datadog-root-cause-analysis/SKILL.md) | Uses Datadog MCP in read-only mode to correlate logs, traces, metrics, and deployments. Separates the likely trigger from downstream symptoms and lists gaps in the evidence. | “Compare checkout API latency before and after yesterday’s deployment. Where did the slowdown start?” |
 | [github-issue-agent](github-issue-agent/SKILL.md) | Triages GitHub issues assigned to you, groups duplicates, and checks whether each issue is actionable. Isolates approved work in separate Git worktrees and asks before pushing. | “Group my open issues by underlying bug and show me which ones you can reproduce.” |
+| [create-pr](create-pr/SKILL.md) | Checks out a task branch from the latest default branch on `origin`, verifies the checkout before commits and pushes, and opens or updates a requested PR. | “Open a PR for the export timeout fix and include the verification results.” |
+
+### Create PR
+
+If you already installed the four autonomous skills, add the branch guard separately.
+
+```sh
+npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill create-pr -y
+```
+
+Use `$create-pr` in Codex or `/create-pr` in Claude Code. For a complete task, try `$autonomous-workflow Fix the invoice export timeout, verify the result, and open a PR.`
+
+The [branch guard](create-pr/scripts/branch_guard.py) requires Python 3.8+, Git 2.25+, and access to `origin`. New branches follow `<git-nickname>/<task-title>`. With Git `user.name` set to `Alex`, the task “Fix export timeout” starts on `Alex/fix-export-timeout` at the freshly fetched default tip.
+
+The workflow never commits directly to `main`, `master`, another shared branch, or detached HEAD. It checks the same task branch again before publishing. These checks run within the skills and do not install system-wide Git hooks.
 
 ### Analyze with Datadog
 
-Codex displays this skill as **Analyze with Datadog**. Use `datadog-root-cause-analysis` to install or invoke it. If you installed all ten skills, skip this command.
+Codex displays this skill as **Analyze with Datadog**. Use `datadog-root-cause-analysis` to install or invoke it. If you installed all skills, skip this command.
 
 ```sh
 npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill datadog-root-cause-analysis -y
