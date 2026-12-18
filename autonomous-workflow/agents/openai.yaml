@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autonomous Workflow"
+  short_description: "Connect discovery, planning, implementation, and verification"
+  default_prompt: "Use $autonomous-workflow to find the most important problem in this project, choose the right next step, and draft a verifiable task without editing or publishing."

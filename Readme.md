@@ -1,13 +1,19 @@
 # My Agent Skills
 
-These nine skills help you decide what to work on, investigate a problem, or turn a decision into a change the team can verify. Each skill name links to its instructions.
+These ten skills help you decide what to work on, investigate a problem, or turn a decision into a change the team can verify. Each skill name links to its instructions.
 
-Once a skill is installed, start a request with its name in your agent of choice.
+## Start with a goal
+
+Use [autonomous-workflow](autonomous-workflow/SKILL.md) when a request spans several steps. It chooses the relevant skills and carries evidence, constraints, and verification criteria from one step to the next. For a single task, pick a skill from the tables below.
 
 | Agent | Example |
 | --- | --- |
-| Codex | `$autonomous-discovery Which checkout issue should we tackle first this week?` |
-| Claude Code | `/autonomous-discovery Which checkout issue should we tackle first this week?` |
+| Codex | `$autonomous-workflow Find the biggest checkout issue and draft a task with acceptance criteria. Keep the investigation read-only.` |
+| Claude Code | `/autonomous-workflow Find the main search bottleneck, fix it locally, and compare latency and result accuracy before and after.` |
+
+Install companion skills separately. If one is unavailable, the workflow uses its own guidance and the evidence it can access.
+
+Without a specified outcome, the workflow investigates and proposes one next step in chat. Requests to investigate stay read-only. Requests to implement include authorized local changes and verification. Publishing, merging, and deployment each require permission.
 
 ## Discovery, optimization, and planning
 
