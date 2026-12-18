@@ -2,6 +2,30 @@
 
 These ten skills help you decide what to work on, investigate a problem, or turn a decision into a change the team can verify. Each skill name links to its instructions.
 
+## Install with npx
+
+With Node.js and npm installed, choose one of the following options. The [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) reads the skills directly from this repository.
+
+**Install the four autonomous skills** for Codex and Claude Code across all projects. This includes the workflow, discovery, planning, and optimization.
+
+```sh
+npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill 'autonomous-*' -y
+```
+
+**Install all ten skills** for both agents, including the UX, incident, and documentation skills.
+
+```sh
+npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill '*' -y
+```
+
+**Choose skills and agents interactively** from the project directory.
+
+```sh
+npx skills add J-Hoplin/My-Agent-Skill
+```
+
+To preview the catalog without installing, run `npx skills add J-Hoplin/My-Agent-Skill --list`. Omit `-g` to install in the current project. Omit `-y` to review the selections before installation.
+
 ## Start with a goal
 
 Use [autonomous-workflow](autonomous-workflow/SKILL.md) when a request spans several steps. It chooses the relevant skills and carries evidence, constraints, and verification criteria from one step to the next. For a single task, pick a skill from the tables below.
@@ -11,9 +35,34 @@ Use [autonomous-workflow](autonomous-workflow/SKILL.md) when a request spans sev
 | Codex | `$autonomous-workflow Find the biggest checkout issue and draft a task with acceptance criteria. Keep the investigation read-only.` |
 | Claude Code | `/autonomous-workflow Find the main search bottleneck, fix it locally, and compare latency and result accuracy before and after.` |
 
-Install companion skills separately. If one is unavailable, the workflow uses its own guidance and the evidence it can access.
+## Agent workflow
 
-Without a specified outcome, the workflow investigates and proposes one next step in chat. Requests to investigate stay read-only. Requests to implement include authorized local changes and verification. Publishing, merging, and deployment each require permission.
+Start with discovery for an open goal, or go directly to the relevant skill for a known target. Solid arrows show the main routes. Dashed arrows show optional follow-ups that depend on your request and the evidence.
+
+```mermaid
+flowchart TD
+    W(["autonomous-workflow"]) -->|Open goal| D["autonomous-discovery<br/>Rank problems by impact"]
+    W -->|Known target| R{"What needs attention?"}
+    D --> R
+
+    R -->|Incident| I["datadog-root-cause-analysis"]
+    R -->|Performance| O["autonomous-optimize"]
+    R -->|Product| P["autonomous-planning"]
+    R -->|Usability| U["ux-improvement-workflow"]
+
+    I -.->|Confirmed bottleneck| O
+    P -.->|Korean PRD| A["hoplin-prd-writer"]
+    U -.->|Visual design| V["ui-ux-pro-max"]
+    P -.->|Assigned issue| G["github-issue-agent"]
+    G --> T["Verify the change"]
+    O --> T
+    T -.->|Try another hypothesis| O
+    T -.->|Requested handoff| S["share-note-writer"]
+```
+
+The workflow stops at the outcome you request. A task draft ends at planning. A local performance fix includes a baseline, a change, and a comparison of speed and correctness. If a companion skill is missing, the workflow continues with the guidance and evidence available.
+
+Investigations stay read-only. If you leave the outcome open, the workflow proposes one next step in chat. Publishing, merging, and deployment each require permission.
 
 ## Discovery, optimization, and planning
 
