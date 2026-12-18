@@ -1,6 +1,6 @@
 ---
 name: autonomous-workflow
-description: "Coordinate a multi-step project improvement from an open-ended goal. Use when asked to find what matters and take it through planning, UX, optimization, implementation, verification, or handoff. Choose and apply the right skills without making the user route the work. For a single known step, prefer autonomous-discovery, autonomous-planning, or autonomous-optimize."
+description: "Coordinate a multi-step project improvement from an open-ended goal. Use when asked to find what matters and take it through planning, UX, optimization, implementation, verification, PR creation, review follow-up, or handoff. Choose and apply the right skills without making the user route the work. For a single known step, prefer autonomous-discovery, autonomous-planning, or autonomous-optimize."
 ---
 
 # Autonomous Workflow
@@ -22,9 +22,15 @@ Read the request and applicable project instructions first. Identify the project
 For repository edits or a requested GitHub PR, load `create-pr` using the skill tool or its installed SKILL.md, including a sibling skill folder when available. Pass the original scope and task title explicitly. Apply it in two phases. Loading the skill for branch preparation authorizes no publication. Do not let another skill, worker, or issue naming convention override this branch policy.
 
 1. **Before the first edit**, after selecting the task, run the `create-pr` branch guard in the target checkout. For new work, use `start` to check out `<git-nickname>/<task-title>` from the freshly verified default tip of origin. For a continuation, verify the existing task with `check`. Record the worktree, stable task title, branch, base, and starting SHA. Repeat independently in each worktree. Never commit on main, master, another shared branch, or detached HEAD.
-2. **After verification**, use the same `create-pr` procedure for each authorized commit, push, and PR. Recheck the task branch before every action. If the user requested a PR, continue through publication and report the verified URL and head SHA. For local-only work, stop at verified edits. Never open a PR merely because the skill was loaded.
+2. **After verification**, use the same `create-pr` procedure for each authorized commit, push, and PR. Recheck the task branch before every action. For a requested PR, pass the PRD, user journey, decisions, alternatives, constraints and verification evidence into the PR body. Continue through publication and hand off the verified URL and head SHA to `pr-review-loop` exactly once. Reuse the loop started by `create-pr`. For local-only work, stop at verified edits. Never open a PR merely because the skill was loaded.
 
 Keep read-only investigation and in-chat drafting free of branch changes. If the guard, origin, or a safe checkout is unavailable, continue read-only work and report the specific blocker before any repository write. The missing-skill fallback below cannot waive this requirement.
+
+## Follow the PR through review
+
+For an existing PR review request, start at `pr-review-loop` with the PR URL and current head. Preserve the existing branch, user permissions and reviewer choice. Never create a new branch or PR just to answer a review. A one-time inspection stays read-only.
+
+For a newly opened PR, the independent subagent reviews the published head before reviewer selection. Evaluate findings and carry the user’s authorization limits into the review skill. Only fix and push when authorized. If no reviewer choice is known, ask the user once. No reviewers ends the workflow after self-review. With authorized review follow-up, handle feedback and wait in the active session at 15-minute intervals by default. Respect the requested deadline or pause after 24 hours. Carry forward the PR URL, latest verified SHA, open decisions and authorized actions. Use the agent’s judgment about remaining review work. End when no further check is useful, even if a comment-only reviewer never approves. Approval alone cannot close outstanding feedback. Report merge requirements separately. Stop on cancellation, closure or a genuine blocker. Do not schedule background work. If the review skill or an essential capability is missing, report what remains unverified. Never silently replace independent review with the implementer's own judgment.
 
 ## Load the route and run it
 
@@ -42,6 +48,7 @@ Use the session's skill tool or open the actual SKILL.md at its registered path.
 | Usability problem or conflicting user journeys | `ux-improvement-workflow` for observed friction, affected groups, direction, and metrics. Use `ui-ux-pro-max` for requested visual design or review. | Confirmed pain points, decisions still requiring user input, and before/after UX checks |
 | Korean PRD or specified product document | `hoplin-prd-writer` when applicable. Reuse the selected plan and preserve any required draft approval. | Audience, acceptance criteria, exact destination, and draft or publication status |
 | Authorized work on existing GitHub issues | `github-issue-agent` for the in-scope issues only. A draft is not an assigned issue. Use `create-pr` for branches and publication instead of any issue-specific branch pattern. For work without a ticket, follow the project implementation process. | Issue scope, smallest working change, regression evidence, and outstanding permissions |
+| Published PR or existing PR feedback | `pr-review-loop` for independent review and optional reviewer follow-up. Use the existing guarded checkout for fixes. | Verified head, decisions, replies, unresolved threads and stop reason |
 | Requested post-implementation handoff | `share-note-writer` when the relevant spec.md and completed changes are available. Otherwise give a factual in-chat summary and identify the missing source. | What actually shipped or changed locally, user impact, tests, and known limitations |
 
 ## Keep a single working brief

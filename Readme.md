@@ -1,18 +1,18 @@
 # My Agent Skills
 
-These eleven skills help you decide what to work on, investigate a problem, or turn a decision into a change the team can verify. Each skill name links to its instructions.
+These twelve skills help you decide what to work on, investigate a problem, and carry a verified change through pull request review. Each skill name links to its instructions.
 
 ## Install with npx
 
 With Node.js and npm installed, choose one of the following options. The [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) reads the skills directly from this repository.
 
-**Install the four autonomous skills and Create PR** for Codex and Claude Code across all projects. The workflow uses `create-pr` to prepare a task branch before repository edits, even for local-only changes.
+**Install the four autonomous skills, Create PR, and PR Review Loop** for Codex and Claude Code across all projects. The workflow uses `create-pr` before repository edits and hands published PRs to `pr-review-loop`.
 
 ```sh
-npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill 'autonomous-*' --skill create-pr -y
+npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill 'autonomous-*' --skill create-pr --skill pr-review-loop -y
 ```
 
-**Install all eleven skills** for both agents, including the UX, incident, and documentation skills.
+**Install all twelve skills** for both agents, including the UX, incident, and documentation skills.
 
 ```sh
 npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill '*' -y
@@ -59,6 +59,7 @@ flowchart TD
     B --> T["Implement and verify"]
     T -.->|Try another hypothesis| O
     T -.->|PR requested| PR["create-pr<br/>Check branch and open PR"]
+    PR --> L["pr-review-loop<br/>Independent review"]
     T -.->|Requested handoff| S["share-note-writer"]
 ```
 
@@ -85,13 +86,14 @@ These three skills work with the evidence available to the agent. External conne
 | [datadog-root-cause-analysis](datadog-root-cause-analysis/SKILL.md) | Uses Datadog MCP in read-only mode to correlate logs, traces, metrics, and deployments. Separates the likely trigger from downstream symptoms and lists gaps in the evidence. | “Compare checkout API latency before and after yesterday’s deployment. Where did the slowdown start?” |
 | [github-issue-agent](github-issue-agent/SKILL.md) | Triages GitHub issues assigned to you, groups duplicates, and checks whether each issue is actionable. Isolates approved work in separate Git worktrees and asks before pushing. | “Group my open issues by underlying bug and show me which ones you can reproduce.” |
 | [create-pr](create-pr/SKILL.md) | Checks out a task branch from the latest default branch on `origin`, verifies the checkout before commits and pushes, and opens or updates a requested PR. | “Open a PR for the export timeout fix and include the verification results.” |
+| [pr-review-loop](pr-review-loop/SKILL.md) | Runs an independent self-review, then optionally requests reviewers and follows up on feedback in the active session. | “Resume review of PR #42. Check the latest feedback, verify fixes, and explain each decision.” |
 
 ### Create PR
 
-If you already installed the four autonomous skills, add the branch guard separately.
+If you already installed the four autonomous skills, add the branch guard and review workflow together.
 
 ```sh
-npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill create-pr -y
+npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill create-pr --skill pr-review-loop -y
 ```
 
 Use `$create-pr` in Codex or `/create-pr` in Claude Code. For a complete task, try `$autonomous-workflow Fix the invoice export timeout, verify the result, and open a PR.`
@@ -99,6 +101,41 @@ Use `$create-pr` in Codex or `/create-pr` in Claude Code. For a complete task, t
 The [branch guard](create-pr/scripts/branch_guard.py) requires Python 3.8+, Git 2.25+, and access to `origin`. New branches follow `<git-nickname>/<task-title>`. With Git `user.name` set to `Alex`, the task “Fix export timeout” starts on `Alex/fix-export-timeout` at the freshly fetched default tip.
 
 The workflow never commits directly to `main`, `master`, another shared branch, or detached HEAD. It checks the same task branch again before publishing. These checks run within the skills and do not install system-wide Git hooks.
+
+The PR description connects the PRD or task brief to user-visible behavior, decisions, alternatives, scope, and verification results. It distinguishes approved requirements from proposals and keeps the repository's template.
+
+### Review a pull request
+
+After publication, a separate read-only agent reviews the current commit against the requirements. The author verifies findings, fixes supported issues within scope, and requests a fresh check after pushing. This self-review does not submit a GitHub approval.
+
+```mermaid
+flowchart TD
+    PR["Published PR"] --> Self["Independent self-review"]
+    Self -->|Actionable finding| Fix["Fix, verify and push"]
+    Fix --> Self
+    Self -->|Ready| Choice{"Request reviewers?"}
+    Choice -->|No| Finish(["Finish"])
+    Choice -->|Yes| Ask["Request selected reviewers"]
+    Ask --> Read["Read the current PR and feedback"]
+    Read -->|Feedback| Decide["Evaluate each comment"]
+    Decide -->|Valid| Patch["Verify fix, push and recheck"]
+    Decide -->|Disagree or already fixed| Reply["Reply with evidence"]
+    Patch --> Reply
+    Reply --> Resolve["Resolve addressed review threads"]
+    Resolve --> Read
+    Decide -->|Needs a decision| Pause(["Leave open and ask"])
+    Read -->|Waiting for review| Wait["Wait 15 minutes in session"]
+    Wait --> Read
+    Read -->|No further action or PR closed| Finish
+```
+
+Choose **no reviewers** to finish after self-review. With review follow-up enabled, the agent checks immediately and then every 15 minutes by default while the session stays active. If review is still pending after 24 hours, it pauses and reports what remains. You can specify a different interval or deadline.
+
+**The agent decides when another check would help.** A bot can leave comments without approving. Once the agent has addressed those comments and verified that no further run or response is expected, it stops and reports any remaining merge requirements separately. An approval does not end monitoring while new feedback still needs work.
+
+The workflow uses GitHub's existing history, review threads and commits. It creates no background jobs or state files and never merges a PR. Fixes require a verified checkout of the original task branch. The agent leaves disputed or blocked work open until it can address the outstanding concern.
+
+To resume an existing review, use `$pr-review-loop` in Codex or `/pr-review-loop` in Claude Code with the PR URL. Specify any limits, such as “Review once and report only” or “Follow the requested reviewers, fix and push verified changes, reply to comments, and resolve addressed threads.”
 
 ### Analyze with Datadog
 

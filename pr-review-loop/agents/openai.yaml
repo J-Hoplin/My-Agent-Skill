@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR Review Loop"
+  short_description: "Run independent PR review and follow up on GitHub feedback"
+  default_prompt: "Use $pr-review-loop on this PR. Begin with an independent self-review, then ask me whether to request reviewers."
