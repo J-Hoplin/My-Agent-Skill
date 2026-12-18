@@ -126,7 +126,7 @@ flowchart TD
     Decide -->|Needs a decision| Pause(["Leave open and ask"])
     Read -->|Waiting for review| Wait["Wait 15 minutes in session"]
     Wait --> Read
-    Read -->|No further action or PR closed| Finish
+    Read -->|Done or closed| Finish
 ```
 
 Choose **no reviewers** to finish after self-review. With review follow-up enabled, the agent checks immediately and then every 15 minutes by default while the session stays active. If review is still pending after 24 hours, it pauses and reports what remains. You can specify a different interval or deadline.
