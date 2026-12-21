@@ -1,18 +1,18 @@
 # My Agent Skills
 
-These twelve skills help you decide what to work on, investigate a problem, and carry a verified change through pull request review. Each skill name links to its instructions.
+These eleven skills help you decide what to work on, investigate a problem, and carry a verified change through pull request review. Each skill name links to its instructions.
 
 ## Install with npx
 
 With Node.js and npm installed, choose one of the following options. The [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) reads the skills directly from this repository.
 
-**Install the four autonomous skills, Create PR, and PR Review Loop** for Codex and Claude Code across all projects. The workflow uses `create-pr` before repository edits and hands published PRs to `pr-review-loop`.
+**Install the four autonomous skills, UX Improvement Workflow, Create PR, and PR Review Loop** for Codex and Claude Code across all projects. The workflow uses `create-pr` before repository edits and hands published PRs to `pr-review-loop`.
 
 ```sh
-npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill 'autonomous-*' --skill create-pr --skill pr-review-loop -y
+npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill 'autonomous-*' --skill ux-improvement-workflow --skill create-pr --skill pr-review-loop -y
 ```
 
-**Install all twelve skills** for both agents, including the UX, incident, and documentation skills.
+**Install all eleven skills** for both agents, including the UX, incident, and documentation skills.
 
 ```sh
 npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill '*' -y
@@ -25,6 +25,28 @@ npx skills add J-Hoplin/My-Agent-Skill
 ```
 
 To preview the catalog without installing, run `npx skills add J-Hoplin/My-Agent-Skill --list`. Omit `-g` to install in the current project. Omit `-y` to review the selections before installation.
+
+### External UI/UX skills
+
+Install these five external skills alongside `ux-improvement-workflow` for UI/UX work. The wildcard installation above covers only this repository. Agents should follow the [installation instructions](ux-improvement-workflow/references/install.md) and verify each skill before reporting success.
+
+| External skill and upstream source | Role |
+| --- | --- |
+| [`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/main/.claude/skills/ui-ux-pro-max) | Compare layout, type, color and visualization options against the user’s task. |
+| [`design-system-starter`](https://github.com/softaworks/agent-toolkit/tree/main/skills/design-system-starter) | Define semantic tokens, reusable components and their states. |
+| [`tailwind-design-system`](https://github.com/wshobson/agents/tree/main/plugins/frontend-mobile-development/skills/tailwind-design-system) | Map tokens to Tailwind v4 themes and responsive variants. |
+| [`shadcn`](https://github.com/shadcn/ui/tree/main/skills/shadcn) | Choose existing primitives, variants and accessible compositions. |
+| [`web-design-guidelines`](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) | Review the interface for keyboard, focus, form and responsive issues. |
+
+UI/UX Pro Max also requires Python 3. For a fresh global install on Codex and Claude Code, run the following commands in order. Skip skills already installed and working. For a project install, omit `-g` throughout.
+
+```sh
+npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/main/.claude/skills/ui-ux-pro-max -g -a codex claude-code --skill ui-ux-pro-max -y
+npx skills add https://github.com/softaworks/agent-toolkit/tree/main/skills/design-system-starter -g -a codex claude-code --skill design-system-starter -y
+npx skills add https://github.com/wshobson/agents/tree/main/plugins/frontend-mobile-development/skills/tailwind-design-system -g -a codex claude-code --skill tailwind-design-system -y
+npx skills add https://github.com/shadcn/ui/tree/main/skills/shadcn -g -a codex claude-code --skill shadcn -y
+npx skills add https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines -g -a codex claude-code --skill web-design-guidelines -y
+```
 
 ### Recommended companion: pstack
 
@@ -62,7 +84,7 @@ flowchart TD
 
     I -.->|Confirmed bottleneck| O
     P -.->|Korean PRD| A["hoplin-prd-writer"]
-    U -.->|Visual design| V["ui-ux-pro-max"]
+    U --> V["Five external UI/UX skills"]
     P -.->|Assigned issue| G["github-issue-agent"]
     G --> B["create-pr<br/>Check out the task branch"]
     O --> B
@@ -169,9 +191,8 @@ The investigation is read-only. The [report](datadog-root-cause-analysis/referen
 | Skill | What it does | Example request |
 | --- | --- | --- |
 | [ux-improvement-workflow](ux-improvement-workflow/SKILL.md) | Checks conversations, usage data, and code to investigate a usability problem you describe. Compares user groups, agrees on a direction with you, and defines how to measure the change after release. Creates mockups on request. | “Operators keep going back to the list to change filters. Find where they lose time and how we could measure an improvement.” |
-| [ui-ux-pro-max](ui-ux-pro-max/SKILL.md) | Designs or reviews web and mobile interfaces for layout, color, typography, accessibility, and responsive behavior. | “Review the mobile order table. Long product names overlap the status labels on narrow screens.” |
 
-The design search in `ui-ux-pro-max` requires the original distribution’s `scripts/` and `data/` directories. The two files in this repository contain only their paths.
+For UI/UX work, use all five [external skills](#external-uiux-skills) by default.
 
 ## Product requirements and team updates
 

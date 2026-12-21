@@ -1,6 +1,6 @@
 ---
 name: "ux-improvement-workflow"
-description: "Workflow for improving the UX of an existing screen or feature. Sharpens the situation and pain points the user defines with evidence from Slack, Datadog RUM, logs and code, maps where user groups' needs overlap and conflict, agrees on a direction, defines metrics that show whether the change worked, and builds a mockup only on request with the existing design system. Use whenever the conversation turns to UX or usability improvement, a screen that is hard or annoying to use, usage-pattern or RUM analysis, measuring the effect of a UX change, or reworking the UI/UX of a specific page, even if the user never names the skill. Match equivalent requests in Korean."
+description: "Use by default for UI/UX improvements, visual design and interface reviews of existing screens or features. Sharpens the situation and pain points the user defines with evidence from Slack, Datadog RUM, logs and code, maps where user groups' needs overlap and conflict, agrees on a direction, defines metrics that show whether the change worked, and builds a mockup only on request with the agreed design system. Use whenever the conversation turns to UX or usability improvement, a screen that is hard or annoying to use, usage-pattern or RUM analysis, measuring the effect of a UX change, or reworking the UI/UX of a specific page, even if the user never names the skill. Match equivalent requests in Korean."
 ---
 
 # UX Improvement Workflow
@@ -8,6 +8,17 @@ description: "Workflow for improving the UX of an existing screen or feature. Sh
 A procedure that starts from the situation and pain points the user gives, sharpens them with evidence, settles the direction through discussion, and leaves behind metrics that show whether the change worked. It works for one user group or several.
 
 The "Writing rules" section at the end applies to every output at every stage: chat replies, tables, copy inside mockups, PRDs. When another instruction conflicts with the writing rules, follow the writing rules.
+
+## Default UI/UX skills
+
+For every UI/UX improvement, design or review, load all five external skills by name and read their installed `SKILL.md` files. The user does not need to name them. Use the [setup guide](references/install.md) if any are missing. Installation requires an installation request. Otherwise report the gap and continue with supported work.
+
+1. Use `ui-ux-pro-max` to compare approaches against the product purpose, user groups, decisions and information hierarchy. Distinguish observed problems from design suggestions.
+2. Use `design-system-starter` to map that hierarchy to tokens, component states and repeatable patterns. Check how people distinguish, scan and compare the information.
+3. Use `tailwind-design-system` for theme and responsive rules and `shadcn` for component composition and variants. Adapt their principles to the project stack. Keep existing dependencies unless a change is requested.
+4. Use `web-design-guidelines` to check interaction, accessibility and responsive behavior. Distinguish design checks from browser verification.
+
+Apply these within the stages below. Preserve the requested scope, approval steps and project constraints. A review alone does not authorize a mockup or code changes.
 
 ## Working principles
 
@@ -37,7 +48,7 @@ Skip stages the conversation has already completed. If the user comes back after
 | 4. Principles and direction | Write principles and turn them into screen changes | Principles, what changes, scenarios, decisions needed, concerns | The user agrees with the direction |
 | 5. Metric definition | Define the metrics that show whether it improved | Metric table, instrumentation plan | Each pain point has at least one metric |
 | 6. Mockup check | Ask whether to build one | None | The user says to build it |
-| 7. Mockup (optional) | Build with the existing design system | Mockup | Passes the mockup rules |
+| 7. Mockup (optional) | Build with the agreed design system | Mockup | Passes the mockup rules |
 | 8. Documentation (optional) | Write a PRD when asked | PRD draft | Approved exactly as drafted |
 | 9. Post-release measurement | Measure again the same way after release | Before/after comparison | Each metric has a before and an after value |
 
@@ -259,7 +270,7 @@ Before building, read these in the project code.
 
 Rules:
 
-- Use the existing UI and design system as they are. Do not create new components, colors, or patterns. If a principle requires something new, say so first and get agreement.
+- Reuse the existing design system by default. If the user approved a redesign, follow the agreed tokens, components and patterns. Get agreement for departures outside that scope.
 - For a specific-page improvement, keep the page's current structure and change it from there.
 - Add no subtext, explanatory sentences, or helper captions. Use only copy that exists on the current screen. When new copy is unavoidable, match the length and tone of the existing copy.
 - Add no information block that was not asked for.
