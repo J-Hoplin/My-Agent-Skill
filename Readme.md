@@ -190,9 +190,16 @@ The investigation is read-only. The [report](datadog-root-cause-analysis/referen
 
 | Skill | What it does | Example request |
 | --- | --- | --- |
-| [ux-improvement-workflow](ux-improvement-workflow/SKILL.md) | Checks conversations, usage data, and code to investigate a usability problem you describe. Compares user groups, agrees on a direction with you, and defines how to measure the change after release. Creates mockups on request. | “Operators keep going back to the list to change filters. Find where they lose time and how we could measure an improvement.” |
+| [ux-improvement-workflow](ux-improvement-workflow/SKILL.md) | Reviews an available screen immediately, even without a reported problem. Compares user groups, agrees on a direction with you, and defines how to measure the change after release. Creates mockups on request. | “Operators keep going back to the list to change filters. Find where they lose time and how we could measure an improvement.” |
 
-For UI/UX work, use all five [external skills](#external-uiux-skills) by default.
+Use all five [external skills](#external-uiux-skills) by default. Every UI/UX result explicitly answers [four questions](ux-improvement-workflow/SKILL.md#four-questions-for-every-uiux-result), even for research or a recommendation to keep the screen unchanged.
+
+1. Who uses the product, for what purpose, and what counts as completion?
+2. What decision do they make, and why show information always, conditionally, in details or leave it out?
+3. Which design system, tokens, components and patterns express those cues, and why?
+4. How can users spot and compare them across states and devices, and how will we check accessibility and visibility?
+
+Keep short reviews brief. Separate evidence, assumptions, unknowns and decisions needing approval. For design work, UI and UX designers cross-check the answers and explain how they resolved conflicts. A solo agent labels both perspectives without claiming independent agreement. Only for a requested mockup, hand off the approved system, build and recheck the same four answers.
 
 ## Product requirements and team updates
 

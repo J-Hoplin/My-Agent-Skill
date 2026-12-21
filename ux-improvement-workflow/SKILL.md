@@ -1,11 +1,11 @@
 ---
 name: "ux-improvement-workflow"
-description: "Use by default for UI/UX improvements, visual design and interface reviews of existing screens or features. Sharpens the situation and pain points the user defines with evidence from Slack, Datadog RUM, logs and code, maps where user groups' needs overlap and conflict, agrees on a direction, defines metrics that show whether the change worked, and builds a mockup only on request with the agreed design system. Use whenever the conversation turns to UX or usability improvement, a screen that is hard or annoying to use, usage-pattern or RUM analysis, measuring the effect of a UX change, or reworking the UI/UX of a specific page, even if the user never names the skill. Match equivalent requests in Korean."
+description: "Use by default for UI/UX improvements, visual and interaction design for new or existing interfaces, mockups and screen reviews, including research-only and no-change decisions. Sharpens the situation and pain points the user defines with evidence from Slack, Datadog RUM, logs and code, maps where user groups' needs overlap and conflict, agrees on a direction, defines metrics that show whether the change worked, and builds a mockup only on request with the agreed design system. Use whenever the conversation turns to UX or usability improvement, a screen that is hard or annoying to use, usage-pattern or RUM analysis, measuring the effect of a UX change, or reworking the UI/UX of a specific page, even if the user never names the skill. Match equivalent requests in Korean."
 ---
 
 # UX Improvement Workflow
 
-A procedure that starts from the situation and pain points the user gives, sharpens them with evidence, settles the direction through discussion, and leaves behind metrics that show whether the change worked. It works for one user group or several.
+Start with the requested outcome. Use the four questions below for a quick review as well as a full improvement project. Run only the stages needed for that outcome.
 
 The "Writing rules" section at the end applies to every output at every stage: chat replies, tables, copy inside mockups, PRDs. When another instruction conflicts with the writing rules, follow the writing rules.
 
@@ -20,17 +20,36 @@ For every UI/UX improvement, design or review, load all five external skills by 
 
 Apply these within the stages below. Preserve the requested scope, approval steps and project constraints. A review alone does not authorize a mockup or code changes.
 
+## Four questions for every UI/UX result
+
+Lead with the conclusion. Explicitly state and answer these four questions in the user's language, even for research only, a simple review, or a recommendation to keep the current design. For a short request, use one short question and answer per line. Integrate them into longer findings and approval summaries. Keep them in the explanation, outside the interface itself.
+
+1. **Who needs to finish what, and why?** State the platform or product purpose, actual users, task and observable completion condition.
+2. **What must they decide, and what do they need to see?** Name the decision that leads to completion. Explain which information stays visible, appears under which condition, belongs in details or is excluded, and why. Account for the cost of missing a cue.
+3. **How should the design system express that information, and why?** Map each decision cue to the existing or proposed system, semantic tokens, component states and interaction patterns. Explain the fit, including why to keep a pattern or justify the upkeep of a new variant.
+4. **How can users find, compare and distinguish those cues, and how will we verify it?** Check hierarchy, scanning and navigation, table or visualization choice, states beyond color alone, contrast, accessibility and responsive layout. Give a concrete task and pass condition tied to the decision. Separate observed results from proposed checks.
+
+Trace the same task through all four answers. Cite evidence, label assumptions, mark unverified points and distinguish decisions needing approval. If a choice does not apply, say why. A screenshot can show a hierarchy but cannot confirm token names, keyboard behavior or task success. Reuse known answers. Ask only for missing evidence or decisions that block the next authorized step.
+
+### When a failure could change the decision
+
+Test the recommendation against a plausible counterexample. Apply only relevant checks, including risks outside this list. Fold the consequence and remedy into the affected answer.
+
+- For data comparisons, check source, freshness, units and periods. Distinguish zero from loading, empty, partial, stale or failed results so users know when to wait, retry or avoid acting.
+- For restricted or consequential actions, check what each role may see and do, how to prevent a costly mistake and how to recover without losing input or submitting twice.
+- Where space or input methods vary, try long translations, zoom, narrow screens and keyboard or assistive navigation. Check that labels, focus and comparison context survive.
+
 ## Working principles
 
 - **The user defines the problem.** Never invent the situation or the pain points. Analysis built on an invented problem has to be redone.
-- **Say when there is no evidence.** Do not fill gaps with guesses. Label each finding as measured, estimated from logs, or stated by a person.
-- **Do not ask the user what code or records can answer.** Ask about situation, policy, and priority.
+- **Say when there is no evidence.** Do not fill gaps with guesses. Distinguish direct observations, measurements, estimates and reported experience.
+- **Reuse evidence and approvals.** Check available material before asking about a decision.
 - **Agree on direction in words first.** A screen drawn before agreement has no visible purpose.
-- **Stop and wait at the stages where the user answers.** Those are stages 0, 2, 4, 5, and 6.
+- **Preserve user approvals.** Pause at applicable decisions in stages 0, 2, 4, 5 and 6 only if still unresolved.
 - **When a choice is needed, give the options, a recommendation, and the reason.** Separate what can be decided now from what someone else has to confirm.
 - **Lead with the conclusion.** Keep evidence short and add more when asked.
-- **Report the core, and give detail only when the user asks.** Each reply carries the conclusion, the few facts that support it, and the question the user has to answer. A long reply buries that question. Leave out breakdowns, implementation detail (component names, API fields, file paths), and secondary findings, and say in one line that they are available. When the user asks for more, give it in full.
-- **Check what a screen shows before saying it.** A statement that a screen has or lacks something is written only after reading the component that renders that screen, or looking at the screen itself. A leftover type, label key, or unused query in the code does not show that something is on screen. When neither the code nor the screen can be reached, ask the user to connect the repository or the app, or to send a screenshot, and name the statement that is waiting on it. Do not write such a statement as a guess.
+- **Keep answers concise.** Name the relevant design choices. Save implementation details, raw breakdowns and secondary findings for follow-up.
+- **Check what a screen shows before saying it.** A statement that a screen has or lacks something is written only after reading the component that renders that screen, or looking at the screen itself. A leftover type, label key, or unused query in the code does not show that something is on screen. Without the screen or its rendering code, mark the claim unverified. Ask for access or a screenshot only if the review cannot proceed.
 - **Reply in the user's language.**
 - For Korean replies, read the [Korean output vocabulary](assets/ko-vocabulary.md) and use its preferred terms, word lists, and examples consistently.
 
@@ -40,14 +59,14 @@ Skip stages the conversation has already completed. If the user comes back after
 
 | Stage | What happens | Output | Exit condition |
 |---|---|---|---|
-| 0. Input check | Receive the situation and pain points | Input summary | Situation and pain points are both present |
+| 0. Input check | Identify scope and available evidence | Review or input summary | Deliver the supported review or proceed with enough context |
 | 1. Evidence gathering | Collect evidence from Slack, RUM, logs, and code | Evidence list with sources | Each pain point has evidence or is marked "no evidence" |
 | 2. Sharpening | Pin down the pain points, per-group usage patterns, and current values | Group comparison table, sharpened problem list, current values | The user confirms it is right |
 | 3a. Contact points and conflicts | When there are two or more groups | Contact-point list, conflict table | Each conflict has both positions and a severity |
 | 3b. Prioritization | When there is one group | Priority list | Each rank has evidence |
 | 4. Principles and direction | Write principles and turn them into screen changes | Principles, what changes, scenarios, decisions needed, concerns | The user agrees with the direction |
 | 5. Metric definition | Define the metrics that show whether it improved | Metric table, instrumentation plan | Each pain point has at least one metric |
-| 6. Mockup check | Ask whether to build one | None | The user says to build it |
+| 6. Mockup check | Check for an explicit request | Scope decision | Skip unless requested |
 | 7. Mockup (optional) | Build with the agreed design system | Mockup | Passes the mockup rules |
 | 8. Documentation (optional) | Write a PRD when asked | PRD draft | Approved exactly as drafted |
 | 9. Post-release measurement | Measure again the same way after release | Before/after comparison | Each metric has a before and an after value |
@@ -56,16 +75,10 @@ When the user says something is wrong at stage 2 or 4, go back to that stage's a
 
 ## Stage 0. Input check
 
-Two inputs are required.
+- **Review or research only.** With a screen, screenshot, rendering code or other reviewable material, examine it immediately. Answer all four questions from available evidence and mark only the gaps. A missing complaint, KPI or user profile does not block the review. If the target itself is missing, ask for the smallest useful input. Stop at the requested finding.
+- **Design or improvement.** Use the brief, existing product and authorized evidence to establish the task, affected groups and any observed friction. A new design can start from a goal. Never invent a complaint. Continue supported work and pause only the part that depends on a missing answer.
 
-- **Situation**: what the user is trying to solve right now
-- **Pain points**: who is inconvenienced by what
-
-If either is missing, ask for that one thing and stop. Goal, target user groups, scope (whole product or a specific page), and KPIs are welcome when given; when they are not, fill them in at stages 2 and 5.
-
-Fix the target user groups here. A group that does not use this product is not brought in at any later stage.
-
-Summarize what was received in three or four lines, then move to stage 1.
+Use stage 1 selectively for investigation, including research-only requests. These questions and stages do not authorize extra agents, files, installations, external actions or mockups.
 
 ## Stage 1. Evidence gathering
 
@@ -80,19 +93,19 @@ Use MCP tools first and a CLI when there is none. When a tool ships its own guid
 | Logs | What failed, and who changed what | Datadog MCP | Datadog CLI |
 | Code | How the screen is built today: step count, features present and absent | Local repository and git | gh CLI |
 
-Scrape screens through a browser or ask the user to paste material only when neither MCP nor CLI is available. The exception is checking what a screen shows: when the code cannot be read, look at the screen through a browser tool, and when that is not possible either, ask the user for access or a screenshot.
+Start with supplied material. Use only relevant, authorized sources. For a live screen check, use a browser within scope.
 
-At the start, check which evidence sources are reachable. Put "evidence used this time", the period, and the sample size at the top of the result. For a source that is not connected, say the work proceeds without it.
+After the conclusion, name the evidence used, relevant gaps and, for measurements, the period and sample size.
 
 ### Order of analysis
 
 1. **Choose lenses.** Read the user's situation and pain points and pick the lenses that apply from "Analysis lenses" below. Refer to a lens by its name in replies; the numbers in the table are for this document only. Use a lens that is not on the list when the situation calls for it. State the chosen lenses and the reason in one or two lines before analyzing, so the user can redirect at once.
-2. **Prepare.** Identify the RUM application and the attributes available. Exclude QA accounts, test accounts, and automated sessions. If no attribute ties a user to a group, ask for a roster.
+2. **Prepare.** Identify the RUM application and the attributes available. Exclude QA accounts, test accounts, and automated sessions. If groups cannot be identified, mark that comparison unverified.
 3. **Background.** Look briefly at usage, entry, and navigation paths.
 4. **Chosen lenses.** Look at these in depth.
 5. **Narrow.** For each lens go from all users, to each group, to representative users.
 6. **Widen once.** When a value looks odd, widen to one adjacent lens. For example, many round trips lead to session replay to find the reason.
-7. **Cross-check.** Put what people said in Slack beside what they did in RUM. When they differ, record both and ask the user.
+7. **Cross-check.** Put what people said in Slack beside what they did in RUM. When they differ, record both and ask only if the discrepancy blocks a decision.
 
 ### Analysis lenses
 
@@ -137,7 +150,7 @@ Answer the questions RUM would have answered from other evidence, and mark what 
 | Where people get stuck and why | Ask a few users for a screen share or recording | On request |
 | Repeated clicks, dead clicks, layout shift | None | Not verified |
 
-When there is no behavioral data at all, have the user describe each group's typical task from start to finish and check it against the step count from code.
+Without behavioral data, use known task descriptions and available code. Ask for a walkthrough only if necessary to settle a material question.
 
 ### Rules for analysis
 
@@ -152,7 +165,7 @@ When there is no behavioral data at all, have the user describe each group's typ
 - **Define the groups.** Split by how people work, not by job title. Define each group in one line of the form "a person who ...". With several groups, the definitions should contrast.
 - **Group comparison table.** Compare every group on the same axes (template below).
 - **Separate the stated complaint from its cause.** What someone said is a symptom. Write as a cause only what was confirmed on the screen or in the records.
-- **Baseline.** When a group uses another tool or an older way to do the same job, count the steps for both side by side. This number is the pass line for the stage 4 scenarios.
+- **Baseline.** When a group uses another tool or an older way to do the same job, count the steps for both side by side. Use this comparison alongside completion and error rates in stage 4.
 - **Current values.** Measure today's value for each number tied to a pain point. These become the baselines for the stage 5 metrics.
 - **Settle the number of groups.** If one group was assumed and the usage records split clearly into two patterns, ask the user whether to split the group.
 
@@ -163,7 +176,7 @@ Keep the stage 2 reply short enough to read in about two minutes:
 - One table for the groups and at most one table for numbers. Do not add per-account or per-screen breakdown tables unless the user asks.
 - At most three confirmation questions, the ones that change what happens next.
 
-Show the result and get the user's confirmation.
+Show the result and get the user's confirmation before proceeding to design.
 
 ## Stage 3a. Contact points and conflicts (two or more groups)
 
@@ -187,16 +200,22 @@ Skip conflict sorting. Rank the pain points by frequency (how often people hit i
 
 ## Stage 4. Principles and direction
 
+### Design discussion
+
+For design and mockup work, settle the four answers before drawing. When authorized and available, have the UX and UI designers discuss all four questions and cross-review each other's proposals. UX checks task completion, decision risks and information priority. UI checks how the system represents those priorities across states and layouts. Each challenges the other's choices against the same scenario. Resolve conflicts together and agree on the system and checks where the evidence allows.
+
+Without delegation authority or available designers, one agent performs both passes, labels the two perspectives and reports its own recommendation. Never claim independent agreement. In either case, summarize conflicts, alternatives, evidence, tradeoffs, the resolution and its rationale. Identify what the designers agreed on or what the single agent recommends. Bring unresolved choices to the user. Designer agreement cannot replace user approval.
+
 ### Principles
 
-For each conflict or pain point, write one sentence stating what to follow. If a proposed screen cannot be judged against the principle with a yes or no, rewrite the principle.
+For each task, conflict or pain point, write one sentence stating what to follow. If a proposed screen cannot be judged against the principle with a yes or no, rewrite the principle.
 
-Before picking a side in a conflict, look for an arrangement in which neither side gains a step.
+Use these starting points only within access, accessibility and safety constraints. Look for an arrangement in which neither side gains an unnecessary step.
 
 | Kind of conflict | How to resolve it |
 |---|---|
 | Screen layout | Fit the screen to the group that uses it most |
-| Amount of information | Keep one screen for everyone and make things easy to find in it, instead of splitting or hiding by role |
+| Amount of information | Share common cues and show additional detail only when relevant and permitted |
 | Default action | The default goes to the more frequent case; the other gets a secondary action in the same place |
 | Speed versus safety | Scale the safeguards to the size of the impact |
 | Entry path | Several ways in, one destination screen |
@@ -206,25 +225,25 @@ When none of these resolves it, do not decide. Raise it under "decisions needed"
 
 ### Direction
 
-- Turn the principles into screen changes, written as "what stays" and "what is added".
+- Turn the principles into screen changes, including what stays, changes or can be omitted and why.
 - Write a scenario per group as an arrow chain and compare the step count with the baseline. With several groups, add one contact-point scenario.
 - Put what cannot be decided here under "decisions needed", each with options, a recommendation, and the reason.
 - Put risks to check before starting under "concerns", kept apart from decisions needed.
 
 Keep the stage 4 reply to the core:
 
-- The proposed direction in one or two sentences, then up to three principles, what stays and what is added, one scenario line per group with the step counts, decisions needed, and concerns.
+- The proposed direction in one or two sentences, then up to three principles, the four answers, one scenario line per group with available step counts, decisions needed, and concerns.
 - One table at most, for decisions needed. Concerns are three lines at most.
-- Name screens and what the user sees on them. Leave component names, API fields, and file paths for when the user asks how it would be built.
-- End by asking whether the user agrees with the direction.
+- Name screens and what the user sees on them. Leave API fields and file paths for when the user asks how it would be built.
+- Confirm the direction and design system with the user before handoff. Reuse earlier approval when it covers both.
 
 ### Questions to ask of every proposal
 
-If any one fails, rework the proposal.
+Rework proposals that fail these checks or surface the tradeoff for approval.
 
 1. Can the reason for each block on the screen be stated in one line?
-2. Is there an action the person can take after seeing that information? If not, remove it.
-3. Does the scenario take more steps than the baseline? If so, treat it as a defect.
+2. Does the information support a decision, orientation, verification or recovery? Keep needed read-only cues even without a direct action.
+3. Can extra steps be removed without increasing errors or weakening safeguards? Explain any necessary friction.
 4. Does it add a tab, a page, or a dialog? Look first for a way to fit it where things already are.
 5. Does it introduce a way of operating that differs from the current screen? Build on the current structure.
 6. Does the same job look different elsewhere in the product? Match the shape and terms that already exist.
@@ -234,7 +253,7 @@ Settle composition (what goes in and why) first, and appearance after that.
 
 ## Stage 5. Metric definition
 
-Do this after the direction is settled. What to measure depends on what is changing.
+After agreeing on a change, define how to measure the completion condition from question 1 and check for regressions such as wrong decisions or failed recovery. Fewer clicks alone cannot prove improvement.
 
 Write six things for each metric.
 
@@ -258,11 +277,13 @@ Show the metric table and get the user's confirmation.
 
 ## Stage 6. Mockup check
 
-Once the direction and metrics are settled, ask whether to build a mockup and wait. Without a clear yes, skip stage 7. Before the user agrees with the direction, neither ask nor build.
+Skip stage 7 unless explicitly requested. Honor an existing request once the direction, design system and applicable metrics are agreed. Clarify only unresolved scope before building.
 
 ## Stage 7. Mockup (optional)
 
-Before building, read these in the project code.
+After stage 4 review and approval, hand the agreed system to the mockup designer within the authorized team. Include the task and decision, visibility rules, tokens, components, patterns, states, constraints and pass conditions. A single agent carries the same brief forward in context.
+
+Before building, check the following in available project code or design references. Flag missing evidence and use only agreed choices.
 
 - Design system: color, type size, spacing, and radius values
 - Components to be used: the real markup and classes of buttons, tables, tabs, inputs, badges, and so on
@@ -272,10 +293,10 @@ Rules:
 
 - Reuse the existing design system by default. If the user approved a redesign, follow the agreed tokens, components and patterns. Get agreement for departures outside that scope.
 - For a specific-page improvement, keep the page's current structure and change it from there.
-- Add no subtext, explanatory sentences, or helper captions. Use only copy that exists on the current screen. When new copy is unavoidable, match the length and tone of the existing copy.
+- Reuse existing copy where it fits. Keep necessary labels, status and recovery instructions. Match the agreed tone and avoid unrelated explanatory copy.
 - Add no information block that was not asked for.
-- Make it operable, with a way to switch between example cases. Label example data as example data.
-- On handoff, note briefly what was reused as is and what is new.
+- For interactive mockups, provide a way to switch between example cases. Respect a static scope. Label example data as example data.
+- After building, recheck the mockup against all four answers and the agreed system. Walk through relevant success and failure cases. Correct in-scope mismatches and recheck. Report reuse, departures, actual results and untested behavior. Return changes to agreed decisions for approval.
 
 ## Stage 8. Documentation (optional)
 
@@ -317,7 +338,7 @@ These apply to every output. Before sending, run the check at the end of this se
 ### Principles
 
 - **Start with the point.** Give the conclusion first, with no warm-up sentence.
-- **Keep the meaning.** Do not invent claims, examples, numbers, or opinions. Ask when something is unclear.
+- **Keep the meaning.** Do not invent claims, examples, numbers, or opinions. Mark uncertainty and ask only about blockers.
 - **Make it easier to read without removing substance.** Strip jargon, long sentences, abstract nouns, and tangled structure.
 - **Use active voice.** Make a person the subject. Do not let objects perform human verbs.
 - **Make every sentence earn its place.** Cut empty qualifiers and warm-up phrases.
@@ -354,7 +375,7 @@ Apply each pattern in both languages. See [Korean examples](assets/ko-vocabulary
 - **Negative listing.** "Not a X. Not a Y. A Z." Say Z.
 - **Dramatic fragmentation.** "That's it. That's the whole thing." Use complete sentences.
 - **Robotic rhythm.** Avoid repeated sentence shapes, identical paragraph structures, and stacked short fragments.
-- **Rhetorical setups.** "What if I told you", self-answered questions. Make the point.
+- **Rhetorical setups.** "What if I told you", questions used only for effect. Keep the four substantive questions and answers.
 - **Fake-profound kickers.** A final line that turns the point into a metaphor or aphorism. Delete it and end on the most concrete sentence.
 - **Summary-recap endings.** "In conclusion", "Overall", followed by a restatement. End on the last concrete point or the next action.
 - **Formatting slop.** Emoji in headings, bold scattered mid-sentence, bullets where two sentences would do, a heading over a two-sentence section.
@@ -372,5 +393,6 @@ Apply each pattern in both languages. See [Korean examples](assets/ko-vocabulary
 8. Does the formatting follow the content, with no decoration?
 9. Is there no run of sentences with the same shape?
 10. Would it sound natural read aloud to a sharp colleague?
+11. Does the UI/UX result state and answer all four questions, including gaps, without claiming checks or consensus that did not happen?
 
 Copy inside a mockup goes through the same check.
