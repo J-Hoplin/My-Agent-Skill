@@ -1,6 +1,6 @@
 ---
 name: "ux-improvement-workflow"
-description: "Use by default for UI/UX improvements, visual and interaction design for new or existing interfaces, mockups and screen reviews, including research-only and no-change decisions. Sharpens the situation and pain points the user defines with evidence from Slack, Datadog RUM, logs and code, maps where user groups' needs overlap and conflict, agrees on a direction, defines metrics that show whether the change worked, and builds a mockup only on request with the agreed design system. Use whenever the conversation turns to UX or usability improvement, a screen that is hard or annoying to use, usage-pattern or RUM analysis, measuring the effect of a UX change, or reworking the UI/UX of a specific page, even if the user never names the skill. Match equivalent requests in Korean."
+description: "Use by default for UI/UX improvements, design systems, DESIGN.md, visual and interaction design for new or existing interfaces, mockups and screen reviews, including research-only and no-change decisions. Sharpens the situation and pain points the user defines with evidence from Slack, Datadog RUM, logs and code, maps where user groups' needs overlap and conflict, agrees on a direction, defines metrics that show whether the change worked, and builds a mockup only on request with the agreed design system. Use whenever the conversation turns to UX or usability improvement, a screen that is hard or annoying to use, usage-pattern or RUM analysis, measuring the effect of a UX change, or reworking the UI/UX of a specific page, even if the user never names the skill. Match equivalent requests in Korean."
 ---
 
 # UX Improvement Workflow
@@ -11,12 +11,14 @@ The "Writing rules" section at the end applies to every output at every stage: c
 
 ## Default UI/UX skills
 
-For every UI/UX improvement, design or review, load all five external skills by name and read their installed `SKILL.md` files. The user does not need to name them. Use the [setup guide](references/install.md) if any are missing. Installation requires an installation request. Otherwise report the gap and continue with supported work.
+For every UI/UX improvement, design or review, load all six external skills by name and read their installed `SKILL.md` files. The user does not need to name them. Use the [setup guide](references/install.md) if any are missing. Installation requires an installation request. Otherwise report the gap and continue with supported work.
 
 1. Use `ui-ux-pro-max` to compare approaches against the product purpose, user groups, decisions and information hierarchy. Distinguish observed problems from design suggestions.
 2. Use `design-system-starter` to map that hierarchy to tokens, component states and repeatable patterns. Check how people distinguish, scan and compare the information.
-3. Use `tailwind-design-system` for theme and responsive rules and `shadcn` for component composition and variants. Adapt their principles to the project stack. Keep existing dependencies unless a change is requested.
-4. Use `web-design-guidelines` to check interaction, accessibility and responsive behavior. Distinguish design checks from browser verification.
+3. Use `tailwind-design-system` for theme and responsive rules. Adapt them to the project stack.
+4. Use `shadcn` for component composition and variants. Keep existing dependencies unless a change is requested.
+5. Use `web-design-guidelines` to check interaction, accessibility and responsive behavior. Distinguish design checks from browser verification.
+6. Use `design-md` from `google-labs-code/stitch-skills` for the project's design system. Follow the project evidence and write boundaries below. The separate `screenrove` MCP server supplies visual references before design decisions.
 
 Apply these within the stages below. Preserve the requested scope, approval steps and project constraints. A review alone does not authorize a mockup or code changes.
 
@@ -64,7 +66,7 @@ Skip stages the conversation has already completed. If the user comes back after
 | 2. Sharpening | Pin down the pain points, per-group usage patterns, and current values | Group comparison table, sharpened problem list, current values | The user confirms it is right |
 | 3a. Contact points and conflicts | When there are two or more groups | Contact-point list, conflict table | Each conflict has both positions and a severity |
 | 3b. Prioritization | When there is one group | Priority list | Each rank has evidence |
-| 4. Principles and direction | Write principles and turn them into screen changes | Principles, what changes, scenarios, decisions needed, concerns | The user agrees with the direction |
+| 4. Principles and direction | Inspect references and compare proposals | Direction, unresolved choices and scenarios | User approves direction and system before recording them in scope |
 | 5. Metric definition | Define the metrics that show whether it improved | Metric table, instrumentation plan | Each pain point has at least one metric |
 | 6. Mockup check | Check for an explicit request | Scope decision | Skip unless requested |
 | 7. Mockup (optional) | Build with the agreed design system | Mockup | Passes the mockup rules |
@@ -75,8 +77,8 @@ When the user says something is wrong at stage 2 or 4, go back to that stage's a
 
 ## Stage 0. Input check
 
-- **Review or research only.** With a screen, screenshot, rendering code or other reviewable material, examine it immediately. Answer all four questions from available evidence and mark only the gaps. A missing complaint, KPI or user profile does not block the review. If the target itself is missing, ask for the smallest useful input. Stop at the requested finding.
-- **Design or improvement.** Use the brief, existing product and authorized evidence to establish the task, affected groups and any observed friction. A new design can start from a goal. Never invent a complaint. Continue supported work and pause only the part that depends on a missing answer.
+- **Review or research only.** With a screen, screenshot, rendering code or other reviewable material, examine it immediately. Answer all four questions from available evidence and mark only the gaps. A missing complaint, KPI or user profile does not block the review. If the target itself is missing, ask for the smallest useful input. Stop at the requested finding. Do not wait for external references or write design files.
+- **Design, design system or improvement.** First locate and read the `DESIGN.md` that governs the target app or package and any inherited guidance. Follow project conventions and exclude skill examples, dependencies and unrelated products. Compare the document with current components and tokens. Surface conflicts before changing the system. Use the brief, existing product and authorized evidence to establish the task, affected groups and any observed friction. A new design can start from a goal. Never invent a complaint. Continue supported work and pause only the part that depends on a missing answer.
 
 Use stage 1 selectively for investigation, including research-only requests. These questions and stages do not authorize extra agents, files, installations, external actions or mockups.
 
@@ -200,6 +202,14 @@ Skip conflict sorting. Rank the pain points by frequency (how often people hit i
 
 ## Stage 4. Principles and direction
 
+### Inspect references before deciding
+
+For UI/UX design, including design systems and mockups, use the `screenrove` MCP server before selecting a direction. Respect user opt-outs and access limits. Send only generic public terms in every field, including `context`. Never send private names, URLs, screenshots, code, user data or internal requirements.
+
+1. Call `search_screens` for the task, state or comparison problem. Pick relevant results and call `get_screen_image` with each selected result’s `id` as `screenId`. Inspect the actual images. Search descriptions and thumbnails alone cannot establish a visual finding.
+2. Cite the returned page link, screen ID and capture date for each reference used. Describe what was visible and explain why to adopt, adapt or reject the pattern for the user's decision and visibility checks. For example, an empty list may need a create action on first use and a clear-filters action after a search. Check which state the evidence supports.
+3. If search, authentication or image access fails, results do not fit, or external use is excluded, state what was skipped or unverified. Continue from separately identified project evidence or approved references. Never claim to have seen an unavailable screen or treat a reference as product policy.
+
 ### Design discussion
 
 For design and mockup work, settle the four answers before drawing. When authorized and available, have the UX and UI designers discuss all four questions and cross-review each other's proposals. UX checks task completion, decision risks and information priority. UI checks how the system represents those priorities across states and layouts. Each challenges the other's choices against the same scenario. Resolve conflicts together and agree on the system and checks where the evidence allows.
@@ -251,6 +261,16 @@ Rework proposals that fail these checks or surface the tradeoff for approval.
 
 Settle composition (what goes in and why) first, and appearance after that.
 
+### Record the approved system before building
+
+For design and design system work, after user agreement and within authorized project edits, use `design-md` to update the governing `DESIGN.md` in place. Preserve unrelated content and local changes. If absent, create it at the project's designated location or the target app root. Follow repository edit safeguards first. For read-only, chat-only or installation requests, leave files untouched. Keep any requested proposal in chat.
+
+Use the project title in the design system heading. Use verified Stitch metadata and screens when available and authorized. Without Stitch, apply the same document format to project code, tokens and approved material. Fill the Project ID field only from verified metadata. Mark missing IDs, values or observations as unavailable. Never import example IDs, colors or claims.
+
+Follow the skill's five sections. In **Visual Theme & Atmosphere**, connect purpose, users, completion, information hierarchy and visibility checks to visual density. In **Color Palette & Roles**, give semantic names, confirmed hex values, roles and contrast requirements. In **Typography Rules**, explain type scale and hierarchy. In **Component Stylings**, describe interaction patterns, states, shape and elevation. In **Layout Principles**, cover spacing, alignment, comparison and responsive behavior. Distinguish approved choices from open questions.
+
+Use the approved document for requested mockups and implementation. Verify the resulting screens against its rules and the four answers. Report deviations and untested states. If files are out of scope, use the approved brief in context and never claim a document was saved.
+
 ## Stage 5. Metric definition
 
 After agreeing on a change, define how to measure the completion condition from question 1 and check for regressions such as wrong decisions or failed recovery. Fewer clicks alone cannot prove improvement.
@@ -281,7 +301,7 @@ Skip stage 7 unless explicitly requested. Honor an existing request once the dir
 
 ## Stage 7. Mockup (optional)
 
-After stage 4 review and approval, hand the agreed system to the mockup designer within the authorized team. Include the task and decision, visibility rules, tokens, components, patterns, states, constraints and pass conditions. A single agent carries the same brief forward in context.
+After stage 4 review and approval, hand the approved `DESIGN.md` or in-context brief to the mockup designer within the authorized team. Include the task and decision, visibility rules, tokens, components, patterns, states, constraints and pass conditions. A single agent carries the same brief forward in context.
 
 Before building, check the following in available project code or design references. Flag missing evidence and use only agreed choices.
 

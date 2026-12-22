@@ -28,7 +28,7 @@ To preview the catalog without installing, run `npx skills add J-Hoplin/My-Agent
 
 ### External UI/UX skills
 
-Install these five external skills alongside `ux-improvement-workflow` for UI/UX work. The wildcard installation above covers only this repository. Agents should follow the [installation instructions](ux-improvement-workflow/references/install.md) and verify each skill before reporting success.
+Install these six external skills alongside `ux-improvement-workflow` for UI/UX work. The wildcard installation above covers only this repository. Agents should follow the [installation instructions](ux-improvement-workflow/references/install.md) and verify each skill and the separate [MCP connection](#external-mcp-servers) for each requested agent.
 
 | External skill and upstream source | Role |
 | --- | --- |
@@ -37,8 +37,9 @@ Install these five external skills alongside `ux-improvement-workflow` for UI/UX
 | [`tailwind-design-system`](https://github.com/wshobson/agents/tree/main/plugins/frontend-mobile-development/skills/tailwind-design-system) | Map tokens to Tailwind v4 themes and responsive variants. |
 | [`shadcn`](https://github.com/shadcn/ui/tree/main/skills/shadcn) | Choose existing primitives, variants and accessible compositions. |
 | [`web-design-guidelines`](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) | Review the interface for keyboard, focus, form and responsive issues. |
+| [`design-md`](https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-utilities/skills/design-md) | Record the approved system in the target project's `DESIGN.md` and check the result against it. |
 
-UI/UX Pro Max also requires Python 3. For a fresh global install on Codex and Claude Code, run the following commands in order. Skip skills already installed and working. For a project install, omit `-g` throughout.
+UI/UX Pro Max also requires Python 3. For a fresh global install on Codex and Claude Code, run the following commands in order. Skip working installs and limit `-a` to the requested agents. For a project install, omit `-g` throughout.
 
 ```sh
 npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/main/.claude/skills/ui-ux-pro-max -g -a codex claude-code --skill ui-ux-pro-max -y
@@ -46,7 +47,21 @@ npx skills add https://github.com/softaworks/agent-toolkit/tree/main/skills/desi
 npx skills add https://github.com/wshobson/agents/tree/main/plugins/frontend-mobile-development/skills/tailwind-design-system -g -a codex claude-code --skill tailwind-design-system -y
 npx skills add https://github.com/shadcn/ui/tree/main/skills/shadcn -g -a codex claude-code --skill shadcn -y
 npx skills add https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines -g -a codex claude-code --skill web-design-guidelines -y
+npx skills add google-labs-code/stitch-skills --skill design-md -g -a codex claude-code -y
 ```
+
+### External MCP servers
+
+#### [Screenrove](https://screenrove.com/agents) (`screenrove`)
+
+For full harness or UI/UX setup, configure this server separately from `npx skills add`. Check each requested client in the target project. Reuse working connections and run only the missing registration for the requested scope. These commands register **user-wide** access. For project-only setup, follow the [scope and verification steps](ux-improvement-workflow/references/install.md#screenrove-mcp) instead.
+
+| Client | Check first | Register if absent for this user | User OAuth if needed |
+| --- | --- | --- | --- |
+| Codex | `codex mcp get screenrove` | `codex mcp add screenrove --url https://screenrove.com/mcp` | Complete the browser prompt or run `codex mcp login screenrove` |
+| Claude Code | `claude mcp get screenrove` | `claude mcp add --transport http --scope user screenrove https://screenrove.com/mcp --header "X-Screenrove-Sign-In: 1"` | In a new chat, open `/mcp`, select `screenrove` and sign in |
+
+Restart the client session as needed. Verify `search_screens` and then `get_screen_image` on a public example per client. Report pending sign-in separately from a successful tool call. Never transfer credentials between clients.
 
 ### Recommended companion: pstack
 
@@ -84,7 +99,10 @@ flowchart TD
 
     I -.->|Confirmed bottleneck| O
     P -.->|Korean PRD| A["hoplin-prd-writer"]
-    U --> V["Five external UI/UX skills"]
+    U --> V["Six external UI/UX skills"]
+    V -->|Design| X["Read project DESIGN.md<br/>Inspect Screenrove references"]
+    X -->|Approved design and file access| Y["Update or create DESIGN.md"]
+    Y -.->|Requested mockup or implementation| Z["Build and check against DESIGN.md"]
     P -.->|Assigned issue| G["github-issue-agent"]
     G --> B["create-pr<br/>Check out the task branch"]
     O --> B
@@ -192,7 +210,7 @@ The investigation is read-only. The [report](datadog-root-cause-analysis/referen
 | --- | --- | --- |
 | [ux-improvement-workflow](ux-improvement-workflow/SKILL.md) | Reviews an available screen immediately, even without a reported problem. Compares user groups, agrees on a direction with you, and defines how to measure the change after release. Creates mockups on request. | “Operators keep going back to the list to change filters. Find where they lose time and how we could measure an improvement.” |
 
-Use all five [external skills](#external-uiux-skills) by default. Every UI/UX result explicitly answers [four questions](ux-improvement-workflow/SKILL.md#four-questions-for-every-uiux-result), even for research or a recommendation to keep the screen unchanged.
+Use all six [external skills](#external-uiux-skills) by default. Every UI/UX result explicitly answers [four questions](ux-improvement-workflow/SKILL.md#four-questions-for-every-uiux-result), even for research or a recommendation to keep the screen unchanged.
 
 1. Who uses the product, for what purpose, and what counts as completion?
 2. What decision do they make, and why show information always, conditionally, in details or leave it out?
@@ -200,6 +218,8 @@ Use all five [external skills](#external-uiux-skills) by default. Every UI/UX re
 4. How can users spot and compare them across states and devices, and how will we check accessibility and visibility?
 
 Keep short reviews brief. Separate evidence, assumptions, unknowns and decisions needing approval. For design work, UI and UX designers cross-check the answers and explain how they resolved conflicts. A solo agent labels both perspectives without claiming independent agreement. Only for a requested mockup, hand off the approved system, build and recheck the same four answers.
+
+For design work, read the applicable `DESIGN.md` first. Before choosing a direction, search Screenrove with generic public terms and inspect selected images. Link to each source and explain which patterns you adopt or reject for the user’s task. If access is unavailable, identify the gap and alternate evidence. Record approved decisions with `design-md` when project edits are in scope. Use project code, tokens and approved materials when Stitch is unavailable. Installation, reviews and research leave design files untouched.
 
 ## Product requirements and team updates
 
