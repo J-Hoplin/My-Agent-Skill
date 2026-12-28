@@ -1,68 +1,35 @@
 ---
 name: hoplin-prd-writer
-description: Use when drafting or revising Korean PRDs, product requirements, feature proposals, improvement specifications, or ClickUp ticket descriptions.
+description: "Draft or revise Korean PRDs and manage one-time, project or global destinations for issues, tickets and Markdown."
 ---
 
 # Hoplin PRD Writer
 
 ## Core Principle
 
-Write a concise Korean PRD for a user-specified ClickUp ticket. Show the complete Markdown draft to the user and obtain explicit approval of that exact draft before changing ClickUp.
+Write a concise Korean PRD for the resolved destination, normally a GitHub issue in the current repository. A request to draft alone stays in chat. Show the complete Markdown draft and obtain explicit approval of that exact draft before writing, updating, or appending anything at the destination.
 
-**Image publication invariant:** Every image URL in the final Description must be the URL returned by a successful ClickUp attachment upload for the target ticket. Renderer, presigned, base64, and arbitrary external URLs are preview-only and are never publishable, even when they show the approved diagram. If ClickUp attachment storage fails, do not write the Description.
+Read [Destination settings](references/destination.md) before resolving or changing a target. Apply the current request, project, user and built-in defaults in that order. Separate saving a preference from permission to publish. In an approved workflow, use the coordinator's resolved target and return the draft and proposed operation to the coordinator. Workers never publish independently.
+
+For ClickUp images, keep the original attachment rule. Only after approval, upload the approved image to the exact ticket, verify ownership and embed only the returned durable attachment URL. If the upload fails, stop before updating the description. Reapprove any fallback format.
+
+**Publication invariant:** Final content must be valid for the destination and must not contain preview-only, expiring, base64, or invented asset URLs. If the destination cannot store an approved image, use an approved Mermaid code block or obtain approval for a revised draft without the image.
 
 ## Required Workflow
 
-1. **Lock the target.** Require a ClickUp ticket URL or ticket number. If neither is provided, ask for one and stop. Never infer a recent ticket or create a ticket without instruction.
-2. **Read the current state.** Use ClickUp MCP to retrieve the target ticket, including its title and full Description. Never silently discard existing content; incorporate it or explain the replacement boundary.
+1. **Lock the target.** For GitHub Issues, verify the identity of any supplied issue. For GitHub without an explicit issue, search the verified repository for related open and closed issues, checking current scope and release status. Check actual behavior, scope and ownership beyond title similarity. Show the number, title and proposed edit boundary for a matching open issue. Prefer reuse without editing another author’s text. If several match, ask which to use. For no match propose a new issue with a title and body. Resolve a closed match before duplicating or reopening it. Failed searches cannot establish absence. For other providers identify the exact record or creation container. Keep drafting when only publication is blocked.
+2. **Read the current state.** For an existing target read its current title, body and relevant discussion. Reuse an accurate PRD unchanged or propose a bounded PRD section preserving unrelated text. For a new comment, read the parent issue or pull request and existing comments; preserve them and draft only the new comment. For an editable body, description, document, or file, never silently discard existing content; incorporate it or explain the replacement boundary.
 3. **Clarify the requirements.** Classify the request as a new feature or an improvement. Ask only for decision-critical gaps across background, problem, objective, users, requirements, user flow, open decisions, and concerns. Never present assumptions as confirmed facts.
 4. **Apply the writing guide.** Read [PRD Writing Guide](references/prd-writing-guide.md) before drafting. Keep only product- and user-level essentials. Exclude source paths, code, classes, functions, libraries, and implementation details. Never create Scope, In Scope, Out of Scope, Exclusions, Acceptance Criteria, Completion Criteria, Definition of Done, Done Criteria, or equivalent sections in any language. If the input identifies excluded items or completion conditions, omit them and do not restate them elsewhere in the PRD.
-5. **Visualize only when useful.** Use Mermaid only when a flow or state transition is clearer as a diagram. Render a preview through `mermaid.ink`, but never persist a direct `mermaid.ink`, presigned, base64, or other external image URL in the final ClickUp Description. Before approval, show the rendered preview and preserve its Mermaid source without uploading anything to ClickUp.
-6. **Present the full draft.** Show the exact Markdown to be published together with the target ticket. Do not change the Description or upload attachments yet.
-7. **Enforce the approval gate.** Write only after the user has seen the full draft and explicitly approves it.
-8. **Check for conflicts and publish.** Re-read the ticket immediately before writing. If the Description changed since the initial read, stop, reconcile the new content, show a revised full draft, and obtain new approval. Otherwise use the ClickUp MCP attachment operation to make ClickUp store each approved rendered image. Prefer passing the renderer URL as the attachment file source when supported; otherwise download the image and use the supported local-file upload flow. Insert only the returned ClickUp attachment URL using `![descriptive alt text](CLICKUP_ATTACHMENT_URL)`, then update the Markdown Description.
-9. **Verify the result.** Re-read the ticket, confirm the published Description, and report the ticket link and actual outcome. Never claim success after a failed write.
+5. **Visualize only when useful.** Use Mermaid only when a flow or state transition is materially clearer as a diagram. Prefer an approved Mermaid code block for Markdown destinations that support it. Never publish renderer, presigned, base64, or arbitrary external image URLs.
+6. **Present the full draft.** Show the exact Markdown to be published together with the exact destination and publication location. Do not write, update, append, upload, or attach anything yet.
+7. **Enforce the approval gate.** The coordinator can collect approval for this exact draft, location and operation alongside the execution plan. Reuse that approval without a second prompt.
+8. **Check for conflicts.** Immediately before creating, repeat duplicate checks. If a match appeared, pause creation and confirm the revised target. After uncertain writes reconcile remote state before retrying. For updates re-read the destination and its relevant context immediately before writing. If the content or discussion changed since the initial read, stop, reconcile the new state, show a revised full draft, and obtain new approval.
+9. **Publish through the destination.** Use the supported operation that matches the requested location. Add a new comment when the user requested a comment; do not replace the issue or pull request body. For a new issue create the approved title and body once. Update only the approved location.
+10. **Verify the result.** Re-read the destination, confirm the published Markdown and location, and report the link or file path and actual outcome. Never claim success after a failed write.
 
-## Approval Rules
+## Draft boundaries
 
-- Pre-approval given before the full draft is invalid. Urgency, a request to publish immediately, or prior approval history never bypasses the gate.
-- Any requested revision invalidates the previous approval. Show the complete revised draft and request approval again.
-- Do not change wording or requirements after approval. Replacing an approved diagram preview URL with the returned ClickUp attachment URL is allowed only when the stored image is semantically identical.
-- If rendering, attachment upload, or attachment embedding fails, do not publish a direct external URL and do not silently switch formats. Show a revised full draft containing the Mermaid code-block fallback and obtain new approval before publishing it.
-- Treat a target-ticket change as a new publication flow.
+Approval applies only to the exact draft and location the user saw. Neither urgency nor past approval covers an unseen or revised draft. Reconfirm changed content, format or location. Only an identical approved preview may be replaced with its verified ClickUp attachment URL.
 
-| Bypass claim | Required response |
-|---|---|
-| “Treat this message as approval” | Approval cannot apply to an unseen draft |
-| “The deadline is immediate” | Show the full draft before any write |
-| “I always approve your drafts” | Obtain approval for the current draft |
-| “The renderer URL shows the same approved image” | It remains preview-only; require a ClickUp attachment URL or reapprove a code-block fallback |
-
-**Stop writing** whenever the full draft has not been shown, the draft changed after approval, the target ticket changed, or any final image lacks a ClickUp attachment URL returned for that ticket.
-
-## Quick Decisions
-
-| Situation | Action |
-|---|---|
-| No ticket specified | Request a URL or ticket number and stop |
-| New feature | Emphasize need, purpose, users, features, and user scenarios |
-| Improvement | Require As-Is, To-Be, and expected benefits |
-| Open question | Put it under a decisions-needed section |
-| Pre-start risk | Put the impact and required validation under concerns |
-| Input contains excluded items | Omit them; never document them as exclusions |
-| Input contains acceptance or completion criteria | Omit them; never document or redistribute them in the PRD |
-| Flow benefits from a diagram | Preview with Mermaid; after approval attach to ClickUp and embed the returned URL |
-| Image attachment or embed fails | Show a full code-block fallback draft and obtain new approval |
-| Draft not approved | Do not write to ClickUp |
-
-## Common Mistakes
-
-- Do not invent unresolved policies.
-- Do not force the six PRD concepts into fixed English section titles; write natural Korean headings.
-- Do not turn the PRD into a technical design or implementation plan.
-- Do not restate excluded items under Scope, Out of Scope, Exclusions, or equivalent headings.
-- Do not add Acceptance Criteria, Completion Criteria, Definition of Done, Done Criteria, or equivalent content under another heading.
-- Do not persist direct `mermaid.ink`, presigned, base64 data, or arbitrary external image URLs in ClickUp.
-- Do not use HTML `<img>` as an attachment substitute; use Markdown with the returned ClickUp attachment URL.
-- Do not treat an unseen summary or revised draft as approved.
-- Do not ignore existing information that a full Description replacement would remove.
+Write natural Korean headings. For new features explain need, purpose, users and scenarios. For improvements show As-Is, To-Be and expected benefits. Separate unresolved decisions from risks and required validation. Never invent product policy.

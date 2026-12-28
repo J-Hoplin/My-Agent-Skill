@@ -24,7 +24,7 @@
 - Never create Acceptance Criteria, Completion Criteria, Definition of Done, Done Criteria, or equivalent sections in any language.
 - When the input contains acceptance or completion conditions, omit them and never move or repeat them in another PRD section.
 
-Follow the concise background, objective, requirements, and decisions style represented by ClickUp tickets `PR-4172`, `PR-4165`, `PR-4220`, and `PR-3899`. Adapt the structure to the topic instead of copying one ticket mechanically.
+Use a concise background, objective, requirements, and decisions style. Adapt the structure to the topic and destination instead of copying one ticket or document mechanically.
 
 ## Semantic Checklist
 
@@ -110,18 +110,13 @@ Do not manufacture multiple repetitive stories.
 
 ## Mermaid Guidance
 
-- Treat every renderer or external image URL as preview-only. Semantic equivalence to the approved diagram does not make that URL publishable.
 - Use Mermaid for user flows, state transitions, or responsibility flows involving at least three related elements.
 - Do not turn simple lists into diagrams.
 - Keep labels short and exclude implementation paths or function names.
-- Render a preview through `mermaid.ink` and retain the Mermaid source.
-- Do not attach anything to the target ClickUp ticket before approval.
-- Never use a direct `mermaid.ink`, expiring presigned, base64 data, or arbitrary external image URL in the final Description.
-- After approval, make ClickUp store the rendered image through its attachment operation.
-- Use the returned attachment URL in Markdown: `![descriptive alt text](CLICKUP_ATTACHMENT_URL)`.
-- Confirm that the attachment belongs to the target ticket before updating the Description.
-- Do not use HTML `<img>` as a fallback.
-- If rendering, attachment upload, or embedding fails, prepare a revised full draft with a `mermaid` code block ending in `%% end`; obtain new approval before publishing that fallback.
+- Prefer a fenced `mermaid` code block when the Markdown destination supports it.
+- Treat every renderer, presigned, base64, or arbitrary external image URL as preview-only and never publish it.
+- Do not upload or attach anything before approval.
+- If the approved diagram format is unsupported at the destination, prepare a complete fallback draft and obtain new approval before publishing it.
 
 ## Final Quality Check
 
@@ -135,5 +130,5 @@ Do not manufacture multiple repetitive stories.
 - Are code and implementation details removed?
 - Are all scope and exclusion sections and excluded items absent?
 - Are all acceptance, completion, and definition-of-done sections and conditions absent?
-- Does every embedded image use a ClickUp attachment URL rather than an external renderer URL?
+- Is every diagram or embedded image publishable and durable at the specified destination?
 - Is the document concise and free of repetition?
