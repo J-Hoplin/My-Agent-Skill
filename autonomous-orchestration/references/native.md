@@ -2,6 +2,8 @@
 
 Check the client exposes real child agents and visible activity in this session. Use the client's current tool schemas, respecting local concurrency and delegation limits. If only a shell, role prompt or hidden job is available, report the limitation and return to the coordinator for a decision.
 
+Before replacing a lost or finished worker, follow [recovery](recovery.md). Check native status, messages and checkout changes. Resume the existing worker for the same task when possible.
+
 ## Codex
 
 Use the native subagent capability (for example `spawn_agent`) from the parent thread. Supply a descriptive task name and bounded instructions. Record the returned child path or ID. Inspect status with the available agent list, wait for results and use messaging or follow-up for revisions. Shared filesystem access is common. Specify the approved working directory and verify it before edits.

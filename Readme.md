@@ -98,7 +98,9 @@ flowchart TD
     B --> T[Integrate and verify]
     T -->|Failed checks| B
     T -->|Passed| PR[Push and verify PR]
-    PR --> R[Independent review]
+    PR -->|PR only| Done[Report verified result]
+    PR -->|Review approved| R[Independent review]
+    R -->|No further work| Done
     R -->|Authorized fixes| T
 ```
 
@@ -108,11 +110,13 @@ One worker owns a testable outcome across layers. For example, “Search devices
 
 Workers exchange focused questions and test evidence directly when the host supports peer messaging. Otherwise the coordinator relays them. The coordinator tracks agreements, resolves conflicts, verifies integration and opens one PR per PRD by default. The independent reviewer stays outside implementation.
 
+After each result or wakeup, the coordinator verifies completed work and starts newly ready tasks. Dependent edits run sequentially on the integrated checkout. A blocked task does not stop unrelated work. After interruption, [reconcile workers, diffs and remote state](autonomous-orchestration/references/recovery.md) before resuming. The active host supplies wait and resume capabilities. No background service is installed.
+
 ### Host selection
 
-The coordinator proposes workspaces, dependencies and permissions before dispatch. Inside Orca, use its installed `orchestration` skill for visible Workers and child worktrees when isolation is needed. Standalone Codex and Claude Code use native subagents. Other hosts require a verified adapter. Ask before creating a new adapter, expanding the team or switching to solo execution. Report any missing independent review. External reviewers, merging and deployment require separate authority.
+The coordinator proposes workspaces, dependencies and permissions before dispatch. Inside Orca, use its installed `orchestration` skill for visible Workers and child worktrees when isolation is needed. Standalone Codex and Claude Code use native subagents. For other hosts, [discover or create an adapter](autonomous-orchestration/references/new-host.md). Preview the proposed skill and verify it before use. Skill creation and worker dispatch require separate authorization. Ask before creating a new adapter, expanding the team or switching to solo execution. Report any missing independent review. External reviewers, merging and deployment require separate authority.
 
-Full delivery defaults to a Korean PRD in the current repository's GitHub Issues. Reuse matching issues and show the complete draft and operation before writing. A single confirmation can cover the exact PRD, assignments, implementation, commit, push, PR and same-scope review fixes. Explicit limits such as analysis only, local only or stop at PR creation take precedence.
+Full delivery defaults to a Korean PRD in the current repository's GitHub Issues. Reuse matching issues and show the complete draft and operation before writing. A single confirmation can cover the exact PRD, assignments, conditional fixes, commit, push, PR and same-scope review fixes. By default the approved full run finishes after independent review without asking for GitHub reviewers. Explicit limits such as analysis only, local only or stop at PR creation take precedence.
 
 ### PRD preferences
 

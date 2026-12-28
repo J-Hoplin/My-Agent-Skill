@@ -31,7 +31,7 @@ Turn scattered evidence into a recommendation. Match the requested depth, from a
 
 ## Write a decision someone can execute
 
-Lead with the user outcome and evidence. Bound duplicate claims to records reviewed. When the cause is unverified, make the first task reproduce and isolate the failure. A local microbenchmark can prioritize an investigation, but cannot identify the cause of a production symptom. Defer the choice of fix until the suspected mechanism explains the observed failure. Co-occurrence, even in one trace, is a lead. Require a blocking dependency on the failing path or a controlled comparison that isolates the cause.
+Lead with the user outcome and evidence. Bound duplicate claims to records reviewed. When the cause is unverified, make the first task reproduce and isolate the failure. A local microbenchmark can prioritize an investigation, but cannot identify the cause of a production symptom. In the execution plan, pair reproduction with a conditional remedy, its owner, allowed changes and go/no-go test. Defer committing to the fix until the mechanism explains the failure. Co-occurrence, even in one trace, is a lead. Require a blocking dependency on the failing path or a controlled comparison that isolates the cause.
 
 Use the following compact task format. Fill each applicable line in the user's language. Keep the decision lines even in short answers. Compress background first. Do not output empty placeholders.
 

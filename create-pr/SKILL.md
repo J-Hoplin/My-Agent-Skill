@@ -9,7 +9,7 @@ Use a dedicated checked-out task branch for all repository work. Never commit or
 
 ## Workflow handoff
 
-For `autonomous-workflow`, carry the approved endpoint and explicit permissions forward. Approved PR delivery counts as a PR request. Include the verified PRD reference when safe for the audience. Only the coordinator publishes. If the user explicitly stops at PR creation, return after step 4 of publication and skip independent review. Otherwise route review through the coordinator's approved host and reviewer assignment. A solo run cannot claim an independent review.
+For `autonomous-workflow`, carry the approved endpoint and explicit permissions forward. Approved PR delivery counts as a PR request. Include the verified PRD reference when safe for the audience. Only the coordinator publishes. At a PR-only endpoint return after step 4, without launching review. Pass the approved workflow default as self-review only unless external review was selected. Otherwise route review through the coordinator's approved host and reviewer assignment. A solo run cannot claim an independent review.
 
 ## Select the scope
 
