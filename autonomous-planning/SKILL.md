@@ -5,7 +5,7 @@ description: "Turn evidence into product requirements, decisions and deduplicate
 
 # Define the product decision and the work
 
-**Inside `autonomous-workflow`.** Return the product brief and a separate execution plan to the coordinator for PRD approval. Keep acceptance checks outside the PRD. Leave publication and dispatch to the coordinator.
+**Inside `autonomous-workflow`.** Return the product brief and a separate execution plan to the coordinator for PRD approval. Group work by testable user outcome across layers. Identify prerequisites, shared interfaces and a completion check per task outside the PRD. Leave publication and dispatch to the coordinator.
 
 Turn scattered evidence into a recommendation. Match the requested depth, from a short decision note to a product brief or ready-to-use task drafts. Reply in the user's language.
 

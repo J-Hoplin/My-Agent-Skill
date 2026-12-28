@@ -10,4 +10,4 @@ Use the native subagent capability (for example `spawn_agent`) from the parent t
 
 Use the native Agent tool with a clear task description, prompt and available agent type. Use foreground execution for dependencies and background tasks for independent work when supported. Track the returned agent/task identifiers and collect completion reports in the parent session. Verify the checkout and base for worktree isolation before writing. Use the host's supported resume mechanism for corrections.
 
-For both hosts, check native activity or status in the parent. Report the actual representation and any unavailable UI checks. Neither host requires an Orca installation.
+For both hosts, verify that the worker can address the intended sibling in the approved team. Parent-to-child messaging alone does not establish this. If unsupported, return the dependency question with its target task ID to the parent for relay. Check native activity or status in the parent. Report the actual representation and any unavailable UI checks. Neither host requires an Orca installation.

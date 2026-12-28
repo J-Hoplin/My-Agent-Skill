@@ -1,4 +1,4 @@
 interface:
   display_name: "Autonomous Orchestration"
   short_description: "Coordinate approved workers in the active host"
-  default_prompt: "Use $autonomous-orchestration to propose a visible worker team and wait for my approval before dispatch."
+  default_prompt: "Use $autonomous-orchestration to propose visible workers by task and dependency and wait for my approval before dispatch."

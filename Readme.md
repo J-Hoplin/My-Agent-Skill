@@ -102,7 +102,15 @@ flowchart TD
     R -->|Authorized fixes| T
 ```
 
-The coordinator proposes only the needed roles, workspaces, dependencies and permissions. Inside Orca, use its installed `orchestration` skill for visible Workers and child worktrees when isolation is needed. Standalone Codex and Claude Code use native subagents. Other hosts require a verified adapter. Ask before creating a new adapter, expanding the team or switching to solo execution. Report any missing independent review. External reviewers, merging and deployment require separate authority.
+### Task ownership
+
+One worker owns a testable outcome across layers. For example, “Search devices” covers the query, API, UI and tests. “Export filtered devices” can proceed independently once both owners agree on filter semantics and the shared implementation is available. Give shared files a single writer. Use specialists only for distinct work.
+
+Workers exchange focused questions and test evidence directly when the host supports peer messaging. Otherwise the coordinator relays them. The coordinator tracks agreements, resolves conflicts, verifies integration and opens one PR per PRD by default. The independent reviewer stays outside implementation.
+
+### Host selection
+
+The coordinator proposes workspaces, dependencies and permissions before dispatch. Inside Orca, use its installed `orchestration` skill for visible Workers and child worktrees when isolation is needed. Standalone Codex and Claude Code use native subagents. Other hosts require a verified adapter. Ask before creating a new adapter, expanding the team or switching to solo execution. Report any missing independent review. External reviewers, merging and deployment require separate authority.
 
 Full delivery defaults to a Korean PRD in the current repository's GitHub Issues. Reuse matching issues and show the complete draft and operation before writing. A single confirmation can cover the exact PRD, assignments, implementation, commit, push, PR and same-scope review fixes. Explicit limits such as analysis only, local only or stop at PR creation take precedence.
 
