@@ -2,7 +2,39 @@
 
 Give [autonomous-workflow](autonomous-workflow/SKILL.md) a goal. The agent you talk to becomes the **coordinator**. It investigates the problem, proposes a plan for your approval, then manages the work through one verified pull request and independent review.
 
-[End-to-end workflow](#end-to-end-workflow) · [Task coordination](#how-the-coordinator-runs-tasks) · [Skill guide](#which-skills-run-when)
+[Quick start](#quick-start) · [End-to-end workflow](#end-to-end-workflow) · [Task coordination](#how-the-coordinator-runs-tasks) · [Route examples](#what-happens-inside-each-route) · [All 12 skills](#which-skills-run-when)
+
+## How the harness selects skills
+
+**Skills** define how to do the work. **Workers** own tasks and can use several skills each. The coordinator always loads `autonomous-orchestration` to identify the host. It selects the remaining skills based on your request and the evidence.
+
+```mermaid
+flowchart LR
+    W(["autonomous-workflow"]) -->|Open goal| D["autonomous-discovery"]
+    W -->|Known target| R{"What needs<br/>attention?"}
+    D --> R
+    W -.->|Always loads| O["autonomous-orchestration<br/>Host, workers and recovery"]
+
+    R -->|Production incident| I["datadog-root-cause-analysis"]
+    R -->|Latency or cost| F["autonomous-optimize"]
+    R -->|Unclear requirements| P["autonomous-planning"]
+    R -->|Usability or design| U["ux-improvement-workflow"]
+
+    R -->|PRD| A["hoplin-prd-writer"]
+    R -->|GitHub issue| G["github-issue-agent"]
+    R -->|Branch or pull request| B["create-pr"]
+    R -->|PR feedback| L["pr-review-loop"]
+    R -->|Handoff notes| S["share-note-writer"]
+
+    classDef core fill:#e6f0ff,stroke:#3973bb,color:#102d52
+    classDef deliver fill:#e4f5ee,stroke:#24755d,color:#124637
+    class W,O,R core
+    class A,G,B,L,S deliver
+```
+
+- **“Where are operators losing time?”** Start with discovery. Rank problems by impact, evidence and verification cost.
+- **“Device search is slow.”** Skip discovery and measure search performance directly.
+- **“Search started timing out after a release.”** Trace the incident first. If the trace confirms a slow query, continue with optimization within the approved scope.
 
 ## Quick start
 
@@ -23,7 +55,7 @@ Repository edits require Git 2.25+, Python 3.8+ and access to `origin`. For UI/U
 
 ## End-to-end workflow
 
-Invoke `autonomous-workflow` once. It loads [autonomous-orchestration](autonomous-orchestration/SKILL.md) automatically, detects the active host and determines where you want the work to stop. The full workflow below starts with a problem and ends with a verified pull request (PR) and independent review.
+Invoke `autonomous-workflow` once. The coordinator proposes a product requirements document (PRD) and a plan for delivery through pull request (PR) review. You can [stop earlier](#where-the-workflow-stops).
 
 ```mermaid
 flowchart TD
@@ -51,7 +83,7 @@ flowchart TD
     class Issue,PR,Report delivery
 ```
 
-**Before approval**, the coordinator investigates without making changes. It shows you the complete product requirements document (PRD), where it will be published, and a separate execution plan covering dependencies, workers, checks and permissions. If the cause is uncertain, the plan can specify what evidence would justify a particular fix.
+**Before approval**, the coordinator investigates without making changes. It shows you the complete PRD, where it will be published, and a separate execution plan covering dependencies, workers, checks and permissions. If the cause is uncertain, the plan can specify what evidence would justify a particular fix.
 
 **After approval**, the coordinator continues through the agreed steps without asking again. It defaults to a Korean PRD in a matching or new GitHub issue in the current repository. You can [override the destination](hoplin-prd-writer/references/destination.md) for one task, a project or your account. A changed draft, destination, scope or permission requires renewed approval for the affected work.
 
@@ -120,6 +152,27 @@ sequenceDiagram
 | [Orca](autonomous-orchestration/references/orca.md), including Codex or Claude inside Orca | Orca Workers and child worktrees for isolated edits |
 | [Standalone Codex or Claude Code](autonomous-orchestration/references/native.md) | Native subagents |
 | [Other hosts](autonomous-orchestration/references/new-host.md) | Reuse a verified adapter or ask before creating one. Approving a new adapter does not authorize dispatch. Solo execution also requires approval. |
+
+## What happens inside each route?
+
+| Situation | What the coordinator checks | What happens next |
+| --- | --- | --- |
+| Users report errors after a release | Compare logs, traces and deployments for the same service, environment and time window. | Trace the failure to its cause. If the cause is a bottleneck, measure it before changing code. |
+| A feature is slow or expensive | Establish a baseline and compare the same workload, outputs and error rates. | Test one hypothesis at a time. Keep changes only when the benefit survives correctness checks. |
+| Product requirements are unclear | Compare user needs with current behavior, existing issues and released work. | Draft the PRD and a separate plan with owners, dependencies and acceptance checks. |
+| A screen is hard to use | Identify the user, decision, information hierarchy and a way to verify task completion. | For design work, inspect project `DESIGN.md` and Screenrove references. Confirm the direction before updating the design system. Build a mockup only on request. |
+
+### From requirements to code
+
+Your current request overrides the project setting shared by linked Git worktrees, which overrides your account setting. With no preference, the coordinator uses the current repository’s GitHub Issues. For GitHub, it searches for an existing issue before creating one and confirms the exact change with you. A saved preference never grants permission to publish.
+
+For an approved issue, the worker uses only the selected issue and its assigned scope. The [branch guard](create-pr/scripts/branch_guard.py) checks the task branch before edits and again before commits, pushes and PR creation. The coordinator links the approved PRD where disclosure is allowed.
+
+### Review and handoff
+
+An existing PR goes directly to review on its current branch. The independent reviewer inspects the published commit without editing it. The coordinator verifies findings, routes authorized fixes to the owner and requests a fresh check of the updated commit.
+
+By default, the workflow finishes after independent review. If you request external follow-up, the coordinator [checks GitHub feedback](pr-review-loop/references/external-review.md) in the active session every 15 minutes by default, for up to 24 hours unless you set a deadline. It stops when no useful follow-up remains. For a team handoff, request notes based on the completed changes and the task’s `spec.md`.
 
 ## Which skills run when?
 
