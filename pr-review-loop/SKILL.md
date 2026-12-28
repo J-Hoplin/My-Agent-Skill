@@ -9,7 +9,7 @@ Work on one verified PR. The agent decides when further checks no longer serve t
 
 ## Coordinated review
 
-For a PR-only endpoint, return the verified publication immediately. Otherwise in `autonomous-workflow`, the coordinator uses `autonomous-orchestration` for the independent review below. Require human authorization for that assignment and any additional agents. Carry the approved reviewer choice forward, including no external reviewers. If independent review was declined or unavailable, report the gap and stop before external requests. A dispatched reviewer performs only the read-only assessment, returns evidence to the parent and never launches another reviewer or contacts GitHub on the user's behalf.
+For a PR-only endpoint, return the verified publication immediately. Otherwise in `autonomous-workflow`, the coordinator uses `autonomous-orchestration` for the independent review below. Require authorization for the assignment. If the reviewer cannot resume, use the approved one-for-one replacement in `autonomous-orchestration` without asking again. Keep the replacement independent and read-only. Ask before adding anyone outside that approval. Carry the approved reviewer choice forward, including no external reviewers. If independent review was declined or unavailable, report the gap and stop before external requests. A dispatched reviewer performs only the read-only assessment, returns evidence to the parent and never launches another reviewer or contacts GitHub on the user's behalf.
 
 ## 1. Establish scope and recover progress
 

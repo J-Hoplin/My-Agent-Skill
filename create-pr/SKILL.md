@@ -28,6 +28,15 @@ python3 "$GUARD" start "$TASK"
 
 For a **new** task, run `start` before editing or staging, including when currently on main or master. It resolves the live symbolic HEAD of origin, fetches that exact default branch, verifies the tip against origin again, and switches to a new local branch at that commit without tracking the base. Record the returned branch, base, and starting SHA. Never guess the default, rely on a cached origin/HEAD, or branch from the current commit out of convenience. A failed check is a blocker. Do not fall back to a local base.
 
+For an approved independent writer needing a **new worktree**, run the alternative below from the coordinator checkout. Pick a unique task title and unused sibling path. Prepare checkouts sequentially before parallel edits. The guard creates the task branch directly at the verified origin default and checks it out in the new directory. It leaves the coordinator branch and edits in place.
+
+```sh
+python3 "$GUARD" start "$TASK" --worktree "$NEW_PATH" &&
+  (cd "$NEW_PATH" && python3 "$GUARD" check "$TASK")
+```
+
+Use `check` inside that checkout before edits. Do not pre-create the task branch, run `start` twice or pass a host-created directory as a new path. For a host-provisioned clean checkout on a temporary local branch use ordinary `start` inside it. Preserve incompatible checkouts and inspect partial creation before any retry.
+
 For an **existing** task, inspect its history, diff, ownership, and open PRs. Reuse it only when it is the intended task and passes `check`. A name match alone cannot prove when a branch was created. Do not overwrite a colliding branch or lose existing commits by silently switching away. If a new branch is required, create it from the freshly verified origin tip and transfer only the authorized changes after reviewing them. Never reset, stash, rebase, amend, force-push, or discard unrelated work to pass the guard. Preserve a dirty checkout on a different base. When necessary, use a separate clean checkout or ask about ambiguous changes.
 
 ## Guard every write

@@ -110,6 +110,10 @@ One worker owns a testable outcome across layers. For example, “Search devices
 
 Workers exchange focused questions and test evidence directly when the host supports peer messaging. Otherwise the coordinator relays them. The coordinator tracks agreements, resolves conflicts, verifies integration and opens one PR per PRD by default. The independent reviewer stays outside implementation.
 
+For parallel writes, each independent task gets its own local branch and worktree from the verified origin default. The coordinator uses [the branch guard](create-pr/SKILL.md#before-editing) with `start "$TASK" --worktree "$NEW_PATH"` when the host does not provision one. Workers return changes for integration. Only the coordinator pushes the integrated branch.
+
+Include one optional replacement per worker or reviewer in the initial plan. If approved, an inactive agent that cannot resume can be replaced once within the same assignment and permissions. Additional agents or expanded access still require approval.
+
 After each result or wakeup, the coordinator verifies completed work and starts newly ready tasks. Dependent edits run sequentially on the integrated checkout. A blocked task does not stop unrelated work. After interruption, [reconcile workers, diffs and remote state](autonomous-orchestration/references/recovery.md) before resuming. The active host supplies wait and resume capabilities. No background service is installed.
 
 ### Host selection
