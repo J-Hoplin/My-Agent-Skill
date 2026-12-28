@@ -1,4 +1,4 @@
 interface:
   display_name: "Autonomous Workflow"
-  short_description: "Connect discovery, planning, implementation, and verification"
-  default_prompt: "Use $autonomous-workflow to find the most important problem in this project, choose the right next step, and draft a verifiable task without editing or publishing."
+  short_description: "Coordinate approved workers from PRD through PR review"
+  default_prompt: "Use $autonomous-workflow to find the most important problem in this project, show me the PRD and worker plan for approval, then implement, verify, open a PR and review it."

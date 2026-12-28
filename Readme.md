@@ -1,18 +1,18 @@
 # My Agent Skills
 
-These eleven skills help you decide what to work on, investigate a problem, and carry a verified change through pull request review. Each skill name links to its instructions.
+These twelve skills help you decide what to work on, investigate a problem, and carry a verified change through pull request review. Each skill name links to its instructions.
 
 ## Install with npx
 
 With Node.js and npm installed, choose one of the following options. The [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) reads the skills directly from this repository.
 
-**Install the four autonomous skills, UX Improvement Workflow, Create PR, and PR Review Loop** for Codex and Claude Code across all projects. The workflow uses `create-pr` before repository edits and hands published PRs to `pr-review-loop`.
+**Install the five autonomous skills and their delivery companions** for Codex and Claude Code across all projects. The workflow uses `create-pr` before repository edits and hands published PRs to `pr-review-loop`.
 
 ```sh
-npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill 'autonomous-*' --skill ux-improvement-workflow --skill create-pr --skill pr-review-loop -y
+npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill 'autonomous-*' --skill hoplin-prd-writer --skill github-issue-agent --skill ux-improvement-workflow --skill create-pr --skill pr-review-loop -y
 ```
 
-**Install all eleven skills** for both agents, including the UX, incident, and documentation skills.
+**Install all twelve skills** for both agents, including the UX, incident, and documentation skills.
 
 ```sh
 npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill '*' -y
@@ -84,38 +84,31 @@ Use [autonomous-workflow](autonomous-workflow/SKILL.md) when a request spans sev
 
 ## Agent workflow
 
-Start with discovery for an open goal, or go directly to the relevant skill for a known target. Solid arrows show the main routes. Dashed arrows show optional follow-ups that depend on your request and the evidence.
+Invoke `$autonomous-workflow` in Codex or `/autonomous-workflow` in Claude Code. For example, “Improve invoice exports. Show me the PRD and proposed team, then take the approved change through review.” The parent loads [autonomous-orchestration](autonomous-orchestration/SKILL.md) automatically. Each individual skill remains available separately.
 
 ```mermaid
 flowchart TD
-    W(["autonomous-workflow"]) -->|Open goal| D["autonomous-discovery<br/>Rank problems by impact"]
-    W -->|Known target| R{"What needs attention?"}
-    D --> R
-
-    R -->|Incident| I["datadog-root-cause-analysis"]
-    R -->|Performance| O["autonomous-optimize"]
-    R -->|Product| P["autonomous-planning"]
-    R -->|Usability| U["ux-improvement-workflow"]
-
-    I -.->|Confirmed bottleneck| O
-    P -.->|Korean PRD| A["hoplin-prd-writer"]
-    U --> V["Six external UI/UX skills"]
-    V -->|Design| X["Read project DESIGN.md<br/>Inspect Screenrove references"]
-    X -->|Approved design and file access| Y["Update or create DESIGN.md"]
-    Y -.->|Requested mockup or implementation| Z["Build and check against DESIGN.md"]
-    P -.->|Assigned issue| G["github-issue-agent"]
-    G --> B["create-pr<br/>Check out the task branch"]
-    O --> B
-    B --> T["Implement and verify"]
-    T -.->|Try another hypothesis| O
-    T -.->|PR requested| PR["create-pr<br/>Check branch and open PR"]
-    PR --> L["pr-review-loop<br/>Independent review"]
-    T -.->|Requested handoff| S["share-note-writer"]
+    W[autonomous-workflow] --> H[Resolve host and endpoint]
+    H -->|Narrow request| N[Perform only the requested stage]
+    H -->|Full delivery| D[Define problem and draft PRD]
+    D --> A{Human approval of PRD, work and team}
+    A -->|Revise| D
+    A -->|Approved| P[Publish or reuse PRD]
+    P --> B[Guard checkout and dispatch approved workers]
+    B --> T[Integrate and verify]
+    T -->|Failed checks| B
+    T -->|Passed| PR[Push and verify PR]
+    PR --> R[Independent review]
+    R -->|Authorized fixes| T
 ```
 
-The workflow stops at the outcome you request. A task draft ends at planning. A local performance fix includes a baseline, a change, and a comparison of speed and correctness. If the branch guard is unavailable, the workflow can still investigate and plan, but it stops before editing the repository.
+The coordinator proposes only the needed roles, workspaces, dependencies and permissions. Inside Orca, use its installed `orchestration` skill for visible Workers and child worktrees when isolation is needed. Standalone Codex and Claude Code use native subagents. Other hosts require a verified adapter. Ask before creating a new adapter, expanding the team or switching to solo execution. Report any missing independent review. External reviewers, merging and deployment require separate authority.
 
-Investigations stay read-only. If you leave the outcome open, the workflow proposes one next step in chat. Publishing, merging, and deployment each require permission.
+Full delivery defaults to a Korean PRD in the current repository's GitHub Issues. Reuse matching issues and show the complete draft and operation before writing. A single confirmation can cover the exact PRD, assignments, implementation, commit, push, PR and same-scope review fixes. Explicit limits such as analysis only, local only or stop at PR creation take precedence.
+
+### PRD preferences
+
+Ask to use a different destination once, for this project or globally. For example, “Use Linear team OPS for PRDs in this project from now on.” A one-off request overrides the project file `my-agent-skills/prd.json` in the shared Git directory (or `.my-agent-skills/prd.json` outside Git), which overrides `~/.config/my-agent-skills/prd.json`. Without either, the default is `{"provider":"github-issue","target":"current"}`. The coordinator passes the resolved location to workers. See [settings and verification](hoplin-prd-writer/references/destination.md). Saving a preference never grants publication rights.
 
 ## Discovery, optimization, and planning
 
@@ -140,7 +133,7 @@ These three skills work with the evidence available to the agent. External conne
 
 ### Create PR
 
-If you already installed the four autonomous skills, add the branch guard and review workflow together.
+If you already installed only the autonomous skills, add the branch guard and review workflow together.
 
 ```sh
 npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill create-pr --skill pr-review-loop -y
@@ -225,5 +218,5 @@ For design work, read the applicable `DESIGN.md` first. Before choosing a direct
 
 | Skill | What it does | Example request |
 | --- | --- | --- |
-| [hoplin-prd-writer](hoplin-prd-writer/SKILL.md) | Reads a specific ClickUp ticket and drafts a Korean product requirements document (PRD) from the user’s perspective. Shows the full draft for approval before updating the ticket. | “Draft a PRD for changing a reservation based on the discussion in this ClickUp ticket.” |
+| [hoplin-prd-writer](hoplin-prd-writer/SKILL.md) | Drafts a Korean PRD for a current-repository GitHub issue or configured destination. Confirms the full draft before publication. | “Draft a PRD for changing a reservation based on the discussion in this ClickUp ticket.” |
 | [share-note-writer](share-note-writer/SKILL.md) | Uses the task’s `spec.md` and completed work to write the notes each audience needs. Saves frontend, backend, or team updates in `sharenotes/` beside the spec. | “Use this task’s spec.md to write a frontend integration note and a short team update.” |

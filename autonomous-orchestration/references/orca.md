@@ -1,0 +1,7 @@
+# Orca host
+
+Load the installed `orchestration` skill and follow the guide returned by its session-selected executable (`skills get orchestration`). Use that version's placement, recovery and reporting instructions. Do not substitute a provider subagent, detached terminal or one-way handoff. If the guide or parent workspace is unavailable, report the gap before dispatch.
+
+- Use the coordinator's Run and real Tasks. For local work use `orchestration worker-start --environment local` with the approved task spec, agent and workspace. Honor model choices only when explicitly requested and supported. Check the selected project and parent before starting.
+- Use `--worktree current` for read-only work or a single shared writer. For approved isolated Git work, use `--worktree new-child --name <short-name>` under the coordinator so the child workspace is visible in the tree. Worker identity and workspace nesting are separate. Never substitute a top-level workspace. Require the worker to wait for a verified branch before editing. If the created checkout cannot pass the guard, return the blocker.
+- Inspect the Run with `task-list`, `worker-list` and `dispatch-show`. Match Task and Dispatch IDs to the parent and expected workspace. Follow the receipt's next action and Orca's turn-end/wakeup protocol. Workers use `ask` and `worker_done`, the coordinator uses `reply` and `send`. Reconcile existing dispatches before continuing after interruption. Use a fresh worker for independent review.
