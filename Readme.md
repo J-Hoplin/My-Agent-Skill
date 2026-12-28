@@ -1,40 +1,58 @@
 # My Agent Skills
 
-Give [autonomous-workflow](autonomous-workflow/SKILL.md) a goal. The agent you talk to becomes the **coordinator**. It investigates the problem, proposes a plan for your approval, then manages the work through one verified pull request and independent review.
+Give [autonomous-workflow](autonomous-workflow/SKILL.md) a goal. The agent you talk to coordinates the work. It selects skills for the problem, asks you to approve the plan and delegates **one testable outcome per task**. By default, the team delivers one verified pull request (PR) per product requirements document (PRD).
 
-[Quick start](#quick-start) · [End-to-end workflow](#end-to-end-workflow) · [Task coordination](#how-the-coordinator-runs-tasks) · [Route examples](#what-happens-inside-each-route) · [All 12 skills](#which-skills-run-when)
+[Quick start](#quick-start) · [Host](#1-select-the-host) · [Skill selection](#2-choose-the-route) · [Approval](#3-approve-the-prd-and-plan) · [Workers](#4-coordinate-tasks) · [Review](#5-deliver-and-review)
 
-## How the harness selects skills
+## End-to-end workflow
 
-**Skills** define how to do the work. **Workers** own tasks and can use several skills each. The coordinator always loads `autonomous-orchestration` to identify the host. It selects the remaining skills based on your request and the evidence.
+Follow the path that matches your request. A broad goal starts with discovery. A known problem goes straight to the relevant skill. For an existing PR, skip directly to review.
 
 ```mermaid
-flowchart LR
-    W(["autonomous-workflow"]) -->|Open goal| D["autonomous-discovery"]
-    W -->|Known target| R{"What needs<br/>attention?"}
+flowchart TD
+    W(["Your goal<br/>autonomous-workflow"]) --> O["autonomous-orchestration<br/>Detect host and scope"]
+    O -->|Open goal| D["autonomous-discovery"]
+    O -->|Known problem| R{"What needs work?"}
     D --> R
-    W -.->|Always loads| O["autonomous-orchestration<br/>Host, workers and recovery"]
-
-    R -->|Production incident| I["datadog-root-cause-analysis"]
-    R -->|Latency or cost| F["autonomous-optimize"]
-    R -->|Unclear requirements| P["autonomous-planning"]
-    R -->|Usability or design| U["ux-improvement-workflow"]
-
-    R -->|PRD| A["hoplin-prd-writer"]
-    R -->|GitHub issue| G["github-issue-agent"]
-    R -->|Branch or pull request| B["create-pr"]
-    R -->|PR feedback| L["pr-review-loop"]
-    R -->|Handoff notes| S["share-note-writer"]
-
+    R -->|Incident| I["datadog-root-cause-analysis"]
+    R -->|Performance| F["autonomous-optimize"]
+    R -->|Requirements| P["autonomous-planning"]
+    R -->|Usability| U["ux-improvement-workflow"]
+    I & F & P & U --> A["hoplin-prd-writer<br/>Draft or reuse the PRD"]
+    A --> H{"Approve PRD, tasks<br/>and permissions?"}
+    H -->|Revise| A
+    H -->|Approve| G["Publish or reuse PRD<br/>GitHub issue by default"]
+    G -->|github-issue-agent for issues| B["create-pr · Guard branches<br/>Assign approved tasks"]
+    B --> T["Task A · Search<br/>Implement and test"]
+    B --> X["Task B · Export<br/>Implement and test"]
+    T & X --> V["Integrate and verify"]
+    V -->|Failed checks| Fix["Return to task owner"]
+    Fix --> V
+    V -->|Passed| PR["create-pr · Commit, push<br/>and verify the PR"]
+    PR --> L["pr-review-loop<br/>Independent review"]
+    L -->|Authorized fixes| Fix
+    L -->|Complete| Z(["Report results and risks"])
+    L -.->|Requested handoff| S["share-note-writer"]
+    S --> Z
     classDef core fill:#e6f0ff,stroke:#3973bb,color:#102d52
-    classDef deliver fill:#e4f5ee,stroke:#24755d,color:#124637
-    class W,O,R core
-    class A,G,B,L,S deliver
+    classDef human fill:#fff2d5,stroke:#b77611,color:#543100
+    classDef done fill:#e4f5ee,stroke:#24755d,color:#124637
+    class O,D,B,V core
+    class W,H human
+    class G,PR,Z done
 ```
 
-- **“Where are operators losing time?”** Start with discovery. Rank problems by impact, evidence and verification cost.
-- **“Device search is slow.”** Skip discovery and measure search performance directly.
-- **“Search started timing out after a release.”** Trace the incident first. If the trace confirms a slow query, continue with optimization within the approved scope.
+The example uses two independent tasks, device search and filtered export. The [task example](#4-coordinate-tasks) shows how a third task uses both results. **You set the endpoint.** A narrower request skips unrelated steps, even if a downstream skill normally continues.
+
+### Where the workflow stops
+
+| Your request | Last step |
+| --- | --- |
+| “Investigate only” | Report evidence and a recommendation without editing or publishing. |
+| “Write the PRD only” | Show the draft, or publish it to the approved destination if requested. |
+| “Keep changes local” | Implement and verify locally. Skip issue publication, push and PR creation. |
+| “Stop after opening the PR” | Verify the PR URL and commit, then stop before review. |
+| “Review this PR” | Start on the existing PR. A one-time review ends with findings. |
 
 ## Quick start
 
@@ -49,57 +67,84 @@ npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill '*' -y
 | Codex | `$autonomous-workflow Let operators search devices and export the filtered list.` |
 | Claude Code | `/autonomous-workflow Let operators search devices and export the filtered list.` |
 
-For an open goal, try `$autonomous-workflow Find where operators lose the most time managing devices and improve it.`
+To start with discovery, try `$autonomous-workflow Find where operators lose the most time managing devices and improve it.`
 
 Repository edits require Git 2.25+, Python 3.8+ and access to `origin`. For UI/UX work, [set up the six external skills and Screenrove MCP](ux-improvement-workflow/references/install.md) separately.
 
-## End-to-end workflow
+## 1. Select the host
 
-Invoke `autonomous-workflow` once. The coordinator proposes a product requirements document (PRD) and a plan for delivery through pull request (PR) review. You can [stop earlier](#where-the-workflow-stops).
+[autonomous-orchestration](autonomous-orchestration/SKILL.md) loads automatically. It checks where the conversation is running. For example, Codex inside Orca uses Orca Workers. Standalone Codex uses native subagents.
 
 ```mermaid
 flowchart TD
-    Goal["Your goal"] --> Start["Detect host and scope"]
-    Start -->|Open goal| Discover["Rank problems by impact<br/>and strength of evidence"]
-    Start -->|Known problem| Define["Check current behavior,<br/>related issues and gaps"]
-    Discover --> Define
-    Define --> Plan["Draft PRD and propose<br/>tasks, owners and tests"]
-    Plan --> Approval{"Your approval"}
-    Approval -->|Revise| Plan
-    Approval -->|Proceed| Issue["Publish or reuse PRD<br/>in GitHub Issues by default"]
-    Issue --> Work["Prepare branches and<br/>assign approved tasks"]
-    Work --> Build["Workers implement and test"]
-    Build --> Verify["Integrate and run checks"]
-    Verify -->|Fail| Fix["Owner corrects the issue"]
-    Fix --> Verify
-    Verify -->|Pass| PR["Commit, push and verify<br/>one PR per PRD"]
-    PR -->|Full run| Review["Independent review<br/>of the published commit"]
-    Review -->|Authorized fix| Fix
-    Review -->|Complete| Report["Report results and gaps"]
-    PR -->|PR only| Report
-    classDef human fill:#fff2d5,stroke:#b77611,color:#543100
-    classDef delivery fill:#e4f5ee,stroke:#24755d,color:#124637
-    class Goal,Approval human
-    class Issue,PR,Report delivery
+    H{"Active host?"} -->|Orca| O["Orca Workers"]
+    H -->|Codex or Claude Code| N["Native subagents"]
+    H -->|Other| A{"Verified adapter?"}
+    A -->|Yes| E["Load adapter"]
+    A -->|No| C["Verify host capabilities"]
+    C -->|Supported and approved| E2["Create and validate skill"]
+    E2 --> E
+    C -->|Unavailable or declined| Solo["Ask before solo execution"]
+    O & N & E --> Plan["Propose workers<br/>and wait for approval"]
 ```
 
-**Before approval**, the coordinator investigates without making changes. It shows you the complete PRD, where it will be published, and a separate execution plan covering dependencies, workers, checks and permissions. If the cause is uncertain, the plan can specify what evidence would justify a particular fix.
+- [Orca](autonomous-orchestration/references/orca.md) tracks real Tasks and Dispatch IDs. Isolated edits use child worktrees under the coordinator.
+- [Codex and Claude Code](autonomous-orchestration/references/native.md) use the host’s visible child agents and status reports.
+- [Other hosts](autonomous-orchestration/references/new-host.md) need a verified way to dispatch visible workers and collect results. Creating a skill and launching workers require separate approvals. If delegation is unavailable, the coordinator offers solo execution and reports any missing independent review.
 
-**After approval**, the coordinator continues through the agreed steps without asking again. It defaults to a Korean PRD in a matching or new GitHub issue in the current repository. You can [override the destination](hoplin-prd-writer/references/destination.md) for one task, a project or your account. A changed draft, destination, scope or permission requires renewed approval for the affected work.
+## 2. Choose the route
 
-**At delivery**, you get the PRD link or path, task outcomes, test results, PR URL, verified commit, review findings and remaining risks. Approved corrections go back to the owner for a fix, retest and recheck on the same PR. The reviewer must be independent of implementation. Requests for external reviewers, merging and deployment need separate authorization.
+A skill defines a procedure. A worker can use several skills. The coordinator passes evidence between them and skips decisions already settled.
 
-### Where the workflow stops
+```mermaid
+flowchart TD
+    D["autonomous-discovery<br/>Where is time lost?"] -->|Failures after release| I["datadog-root-cause-analysis"]
+    D -->|Slow response| F["autonomous-optimize"]
+    D -->|Missing capability| P["autonomous-planning"]
+    D -->|Confusing controls| U["ux-improvement-workflow"]
+    I -->|Confirmed bottleneck| F
+    U -->|Unclear user needs| P
+    F -->|Baseline and checks| A["PRD and task plan"]
+    I -->|Other confirmed cause| A
+    P -->|Requirements| A
+    U -->|Design decisions| A
+```
 
-| Your request | Last step |
-| --- | --- |
-| “Investigate only” | Report evidence and a recommendation without editing or publishing. |
-| “Write the PRD only” | Show the draft, or publish it to the approved destination if requested. |
-| “Keep changes local” | Implement and verify locally. Skip issue publication, push and PR creation. |
-| “Stop after opening the PR” | Verify the PR URL and commit, then stop before review. |
-| “Review this PR” | Start on the existing PR. A one-time review ends with findings. |
+| Example request | First step | What follows |
+| --- | --- | --- |
+| “Find the biggest obstacle for operators.” | [autonomous-discovery](autonomous-discovery/SKILL.md) ranks problems by impact, evidence and cost to verify. | Pick one supported problem, then follow its route below. |
+| “Search started timing out after a release.” | [datadog-root-cause-analysis](datadog-root-cause-analysis/SKILL.md) compares logs, traces and deployments in the same environment and time window. | Trace the failure to its cause. Move to optimization if the evidence identifies a bottleneck. |
+| “Device search is slow.” | [autonomous-optimize](autonomous-optimize/SKILL.md) measures a representative workload. | After approval, change one cause at a time and compare latency, results and errors against the baseline. |
+| “Operators need filtered exports.” | [autonomous-planning](autonomous-planning/SKILL.md) compares needs with existing issues and released behavior. | Separate requirements from implementation tasks and define a check for each outcome. |
+| “Operators can’t find the export action.” | [ux-improvement-workflow](ux-improvement-workflow/SKILL.md) examines the screen, users, decisions and visibility of key information. | For design work, inspect `DESIGN.md` and Screenrove references. Confirm the direction before updating the system. Build a mockup only on request. |
 
-## How the coordinator runs tasks
+## 3. Approve the PRD and plan
+
+[hoplin-prd-writer](hoplin-prd-writer/SKILL.md) prepares a Korean PRD by default. The coordinator keeps implementation details and acceptance checks in a separate task plan.
+
+```mermaid
+flowchart TD
+    Dest["Resolve the PRD destination"] -->|GitHub| Search{"Matching open issue?"}
+    Search -->|One| Reuse["Preserve the existing issue"]
+    Search -->|Several| Select["Ask which issue to use"]
+    Select --> Reuse
+    Search -->|None| New["Propose a new issue"]
+    Dest -->|Other destination| Other["Verify the document or ticket"]
+    Reuse & New & Other --> Plan["Show exact draft, target,<br/>tasks and permissions"]
+    Plan --> H{"Your approval"}
+    H -->|Revise| Plan
+    H -->|Approve| Check["Recheck for conflicts"]
+    Check -->|Changed| Plan
+    Check -->|Clear| Go["Publish or reuse PRD<br/>and verify the result"]
+```
+
+**Destination.** The [destination](hoplin-prd-writer/references/destination.md) follows this priority order. A one-time request overrides the project setting shared by linked worktrees, which overrides your account setting. The fallback is GitHub Issues in the current repository. A failed search does not establish that no issue exists. A closed match needs a decision before creating a duplicate.
+
+**One approval** can cover the exact PRD, task owners, dependencies, workspaces, tests, commit, push, PR, independent review and fixes within scope. If the cause is uncertain, the plan specifies what evidence would justify a conditional fix. Changed requirements or expanded permissions go back to you.
+
+## 4. Coordinate tasks
+
+The coordinator groups work by outcome and proposes the smallest team that can deliver it. For an approved GitHub issue, [github-issue-agent](github-issue-agent/SKILL.md) works only on that issue. For other destinations, the coordinator uses the project’s implementation process without creating another ticket.
 
 Each worker owns a testable outcome across the UI, API and tests. The coordinator decides what can run next after every result, failure or wakeup. It starts unblocked tasks, sends failed checks back to their owners and keeps unrelated work moving.
 
@@ -142,53 +187,30 @@ sequenceDiagram
 ```
 
 - **Communication.** Workers consult affected peers directly when supported and report agreed changes to the coordinator. Otherwise the coordinator relays the question and answer.
-- **Isolation.** Independent writers use [separate local branches and worktrees](create-pr/SKILL.md#before-editing) from the latest default branch on `origin`. Dependent or overlapping changes run sequentially on the integration checkout. Only the coordinator commits and pushes.
+- **Isolation.** Independent writers use [separate local branches and worktrees](create-pr/SKILL.md#before-editing) from the latest default branch on `origin`. Dependent or overlapping changes run sequentially on the integration checkout. Only the coordinator commits and pushes. When needed, the coordinator creates isolated checkouts with the [branch guard](create-pr/scripts/branch_guard.py).
 - **Recovery.** If a worker stalls, the coordinator [checks its status and changes](autonomous-orchestration/references/recovery.md) while unrelated work continues. If approved up front, an inactive worker or reviewer that cannot resume may be replaced once with the same permissions. On resume, the coordinator checks existing work and asks only for missing approvals.
 
-### Which worker tools are used?
+## 5. Deliver and review
 
-| Active host | Worker mechanism |
-| --- | --- |
-| [Orca](autonomous-orchestration/references/orca.md), including Codex or Claude inside Orca | Orca Workers and child worktrees for isolated edits |
-| [Standalone Codex or Claude Code](autonomous-orchestration/references/native.md) | Native subagents |
-| [Other hosts](autonomous-orchestration/references/new-host.md) | Reuse a verified adapter or ask before creating one. Approving a new adapter does not authorize dispatch. Solo execution also requires approval. |
+[create-pr](create-pr/SKILL.md) checks the integration branch again before staging, committing, pushing and opening the PR. The coordinator links the approved PRD where permitted and verifies the remote commit and PR URL. The independent reviewer checks the published revision without editing it.
 
-## What happens inside each route?
+```mermaid
+flowchart TD
+    V["Integrated checks pass"] --> PR["create-pr<br/>Open or update one PR"]
+    PR -->|PR only| End(["Report results"])
+    PR -->|Full run| R["pr-review-loop<br/>Check the published commit"]
+    E["Existing PR review request"] --> R
+    R -->|Read-only review| End
+    R -->|Authorized fix| Owner["Return finding to task owner"]
+    Owner --> Test["Integrate, retest and push<br/>to the same PR"]
+    Test --> R
+    R -->|No outstanding fixes| Choice{"External follow-up<br/>requested?"}
+    Choice -->|No| End
+    Choice -->|Yes| Monitor["Check selected reviewers’ feedback"]
+    Monitor -->|Actionable feedback| R
+    Monitor -->|No further checks needed| End
+```
 
-| Situation | What the coordinator checks | What happens next |
-| --- | --- | --- |
-| Users report errors after a release | Compare logs, traces and deployments for the same service, environment and time window. | Trace the failure to its cause. If the cause is a bottleneck, measure it before changing code. |
-| A feature is slow or expensive | Establish a baseline and compare the same workload, outputs and error rates. | Test one hypothesis at a time. Keep changes only when the benefit survives correctness checks. |
-| Product requirements are unclear | Compare user needs with current behavior, existing issues and released work. | Draft the PRD and a separate plan with owners, dependencies and acceptance checks. |
-| A screen is hard to use | Identify the user, decision, information hierarchy and a way to verify task completion. | For design work, inspect project `DESIGN.md` and Screenrove references. Confirm the direction before updating the design system. Build a mockup only on request. |
+[pr-review-loop](pr-review-loop/SKILL.md) finishes after independent review by default in this workflow. If requested, [external follow-up](pr-review-loop/references/external-review.md) runs in the active session every 15 minutes for up to 24 hours by default. Merge and deployment require separate permission.
 
-### From requirements to code
-
-Your current request overrides the project setting shared by linked Git worktrees, which overrides your account setting. With no preference, the coordinator uses the current repository’s GitHub Issues. For GitHub, it searches for an existing issue before creating one and confirms the exact change with you. A saved preference never grants permission to publish.
-
-For an approved issue, the worker uses only the selected issue and its assigned scope. The [branch guard](create-pr/scripts/branch_guard.py) checks the task branch before edits and again before commits, pushes and PR creation. The coordinator links the approved PRD where disclosure is allowed.
-
-### Review and handoff
-
-An existing PR goes directly to review on its current branch. The independent reviewer inspects the published commit without editing it. The coordinator verifies findings, routes authorized fixes to the owner and requests a fresh check of the updated commit.
-
-By default, the workflow finishes after independent review. If you request external follow-up, the coordinator [checks GitHub feedback](pr-review-loop/references/external-review.md) in the active session every 15 minutes by default, for up to 24 hours unless you set a deadline. It stops when no useful follow-up remains. For a team handoff, request notes based on the completed changes and the task’s `spec.md`.
-
-## Which skills run when?
-
-The coordinator loads only the skills needed for the task. You can also invoke each one directly.
-
-| Skill | When it runs |
-| --- | --- |
-| [autonomous-workflow](autonomous-workflow/SKILL.md) | Set the endpoint and carry decisions across stages. |
-| [autonomous-orchestration](autonomous-orchestration/SKILL.md) | Select the host, assign approved tasks and recover interrupted work. |
-| [autonomous-discovery](autonomous-discovery/SKILL.md) | Choose a problem when the goal is open. |
-| [datadog-root-cause-analysis](datadog-root-cause-analysis/SKILL.md) | Trace an incident with read-only Datadog evidence. |
-| [autonomous-planning](autonomous-planning/SKILL.md) | Resolve unclear requirements and define testable tasks. |
-| [hoplin-prd-writer](hoplin-prd-writer/SKILL.md) | Draft the PRD, check for duplicates and verify publication. |
-| [github-issue-agent](github-issue-agent/SKILL.md) | Implement the selected issue or triage assigned issues when used separately. |
-| [autonomous-optimize](autonomous-optimize/SKILL.md) | Compare performance and correctness on matched workloads. |
-| [ux-improvement-workflow](ux-improvement-workflow/SKILL.md) | Review user journeys, agree on design choices and define success measures. |
-| [create-pr](create-pr/SKILL.md) | Guard the checkout before edits, then publish verified changes. |
-| [pr-review-loop](pr-review-loop/SKILL.md) | Run independent review and optionally [follow external feedback](pr-review-loop/references/external-review.md) in the active session. |
-| [share-note-writer](share-note-writer/SKILL.md) | Write requested handoff notes from `spec.md` and completed work. |
+The final report includes the PRD location, task outcomes, tests, PR URL, verified commit, review findings and remaining risks. For a requested team handoff, [share-note-writer](share-note-writer/SKILL.md) uses completed work and the task’s `spec.md`.
