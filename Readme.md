@@ -88,7 +88,7 @@ flowchart TD
     O & N & E --> Plan["Propose workers<br/>and wait for approval"]
 ```
 
-- [Orca](autonomous-orchestration/references/orca.md) tracks real Tasks and Dispatch IDs. Isolated edits use child worktrees under the coordinator.
+- [Orca](autonomous-orchestration/references/orca.md) tracks real Tasks and Dispatch IDs. Every assigned role, including read-only verification, QA and review, needs a distinct direct child under the coordinator in the left sidebar (하위 N개). Reuse eligible sessions and verify both the parent link and the visible row. A chat count alone cannot establish placement. The review target keeps its original path, revision and in-scope local changes.
 - [Codex and Claude Code](autonomous-orchestration/references/native.md) use the host’s visible child agents and status reports.
 - [Other hosts](autonomous-orchestration/references/new-host.md) need a verified way to dispatch visible workers and collect results. Creating a skill and launching workers require separate approvals. If delegation is unavailable, the coordinator offers solo execution and reports any missing independent review.
 

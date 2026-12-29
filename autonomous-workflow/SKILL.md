@@ -5,7 +5,7 @@ description: "Coordinate a project improvement from problem definition and appro
 
 # Autonomous workflow
 
-Coordinate in the user’s language. On every invocation load `autonomous-orchestration` from the installed catalog or sibling directory and resolve the host. If already dispatched, return only the assigned work to the parent. If the companion is missing, disclose it, continue safe preparation and ask before substituting solo execution. Never silently skip a required guard, approval or independent review.
+Coordinate in the user’s language. On every invocation load `autonomous-orchestration` from the installed catalog or sibling directory and resolve the host. In Orca apply its role-by-role sidebar placement rules to every delegation, including read-only QA and independent review. Report parent linkage and actual sidebar visibility separately. If already dispatched, return only the assigned work to the parent. If the companion is missing, disclose it, continue safe preparation and ask before substituting solo execution. Never silently skip a required guard, approval or independent review.
 
 ## Choose the endpoint first
 
