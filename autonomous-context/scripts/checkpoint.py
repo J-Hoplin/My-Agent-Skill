@@ -60,8 +60,10 @@ def validate_tasks(tasks):
     for key, item in tasks.items():
         if not TASK.fullmatch(key) or not isinstance(item, dict):
             raise ValueError("Invalid task ID or record")
-        if set(item) - {"status", "owner", "depends", "branch", "base", "result"}:
+        if set(item) - {"status", "owner", "depends", "branch", "base", "result", "retain"}:
             raise ValueError("Unexpected task field")
+        if type(item.get("retain", False)) is not bool:
+            raise ValueError("retain must be a boolean")
         if item.get("status") not in ("pending", "running", "blocked", "done", "cancelled"):
             raise ValueError("Invalid task status")
         for field in ("owner", "branch", "base", "result"):
@@ -128,6 +130,30 @@ def summary(folder):
     return {k: s.get(k) for k in ("id", "title", "stage", "revision", "updated", "branch", "prd", "pr")}
 
 
+def resume(folder, state, include):
+    """Bound the first read. Preserve full records on disk for selective follow-up."""
+    tasks = state["tasks"]
+    keep = set(include)
+    if keep - tasks.keys():
+        raise ValueError("Unknown task ID")
+    keep.update(k for k, v in tasks.items() if v["status"] not in TERMINAL or v.get("retain"))
+    pending = list(keep)
+    while pending:
+        for dep in tasks[pending.pop()].get("depends", []):
+            if dep not in keep:
+                keep.add(dep)
+                pending.append(dep)
+    result = dict(state)
+    result["tasks"] = {k: v for k, v in tasks.items() if k in keep}
+    result["omitted"] = {k: v["status"] for k, v in tasks.items() if k not in keep}
+    for section in ("brief", "decisions", "handoff"):
+        path = note_path(folder, section)
+        if path.exists():
+            with path.open(encoding="utf-8") as source:
+                result[section] = text(source.read(8193), 8192)
+    print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+
+
 def run(args):
     runs = storage()
     if args.action == "list":
@@ -156,6 +182,9 @@ def run(args):
     if not RUN.fullmatch(args.run):
         raise ValueError("Use the exact run ID from list")
     folder = child(runs, args.run)
+    if args.action == "resume":
+        resume(folder, read_state(folder), args.include)
+        return
     if args.action == "show":
         state = read_state(folder)
         if args.section == "state":
@@ -176,10 +205,12 @@ def run(args):
             path = note_path(folder, args.section)
             if task_note and args.section[5:] not in state["tasks"]:
                 raise ValueError("Unknown task")
-            write(path, data)
+            if not path.exists() or path.read_text(encoding="utf-8") != data:
+                write(path, data)
             return
         if args.revision != state["revision"]:
             raise ValueError("Stale revision. Read and reconcile the current checkpoint.")
+        previous = dict(state, tasks=state["tasks"].copy())
         patch = json.loads(data, object_pairs_hook=unique)
         if not isinstance(patch, dict) or not patch or set(patch) - {"stage", "prd", "pr", "tasks", "next"}:
             raise ValueError("Invalid state patch")
@@ -196,6 +227,9 @@ def run(args):
             if any(t["status"] not in TERMINAL for t in state["tasks"].values()):
                 raise ValueError("Unfinished tasks remain")
             state.pop("next", None)
+        if state == previous and git("rev-parse", "HEAD") == state["head"]:
+            print(state["id"], state["revision"], state["stage"])
+            return
         save(folder, state)
 
 
@@ -212,6 +246,9 @@ if __name__ == "__main__":
     cmds = parser.add_subparsers(dest="action", required=True)
     cmds.add_parser("init").add_argument("title")
     cmds.add_parser("list").add_argument("--all", action="store_true")
+    recovery = cmds.add_parser("resume", help="Read open tasks and selected completed evidence")
+    recovery.add_argument("run")
+    recovery.add_argument("--include", action="append", default=[], metavar="TASK")
     for action in ("show", "save", "note"):
         sub = cmds.add_parser(action)
         sub.add_argument("run")

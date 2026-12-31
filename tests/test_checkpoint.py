@@ -119,3 +119,38 @@ class CheckpointTest(unittest.TestCase):
         for value in ('{"approval":true}', '{"stage":"unknown"}', '{"tasks":{"x":{"status":"running","depends":["unknown"]}}}', 'bad', "x"*8193):
             self.call("save", rid, "1", body=value, error=True)
         self.assertEqual(self.call("show", rid), before)
+
+    def test_resume_retains_decisions_dependencies_and_selected_results(self):
+        rid = self.begin()
+        tasks = {
+            "api": {"status": "done", "result": "format v2"},
+            "search": {"status": "done", "depends": ["api"]},
+            "export": {"status": "running", "depends": ["search"]},
+            "review": {"status": "done", "result": "verified abc", "retain": True},
+            "ui": {"status": "done", "result": "text labels"},
+            "unused": {"status": "cancelled", "result": "omit me"},
+        }
+        self.call("save", rid, "1", body=json.dumps({"tasks": tasks}))
+        self.call("note", rid, "handoff", body="verify new head")
+        view = json.loads(self.call("resume", rid, "--include", "ui", cwd=self.child))
+        self.assertEqual(view["handoff"], "verify new head")
+        self.assertEqual(view["omitted"], {"unused": "cancelled"})
+        self.assertNotIn("omit me", json.dumps(view))
+        self.assertEqual(view["tasks"], {k: v for k, v in tasks.items() if k != "unused"})
+        self.assertEqual(json.loads(self.call("show", rid))["tasks"], tasks)
+        self.call("resume", rid, "--include", "unknown", error=True)
+        self.call("save", rid, "2", body='{"tasks":{"x":{"status":"done","retain":"no"}}}', error=True)
+
+    def test_noop_writes_do_not_advance_revision(self):
+        rid = self.begin()
+        patch = '{"stage":"implementing"}'
+        self.call("save", rid, "1", body=patch)
+        self.call("note", rid, "handoff", body="unchanged")
+        path = self.store / rid / "handoff.md"
+        os.utime(path, (100, 100))
+        self.call("note", rid, "handoff", body="unchanged")
+        self.assertEqual(path.stat().st_mtime, 100)
+        self.assertEqual(self.call("save", rid, "2", body=patch), rid + " 2 implementing")
+        self.git(self.repo, "-c", "user.name=Test", "-c", "user.email=t@example.org",
+                 "commit", "--allow-empty", "-m", "new revision")
+        self.assertEqual(self.call("save", rid, "2", body=patch), rid + " 3 implementing")
