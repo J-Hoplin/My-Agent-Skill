@@ -7,6 +7,8 @@ description: "Coordinate a project improvement from problem definition and appro
 
 Coordinate in the user’s language. On every invocation load `autonomous-orchestration` from the installed catalog or sibling directory and resolve the host. In Orca apply its role-by-role sidebar placement rules to every delegation, including read-only QA and independent review. Report parent linkage and actual sidebar visibility separately. If already dispatched, return only the assigned work to the parent. If the companion is missing, disclose it, continue safe preparation and ask before substituting solo execution. Never silently skip a required guard, approval or independent review.
 
+Load `autonomous-context` automatically for multi-step work and recovery. Read it once and load its CLI reference only when needed. Include local progress storage in the initial approval. After approval and guard setup initialize the run on the integration branch before dispatch, or reconcile the matching checkpoint on resume. For read-only work or unavailable storage keep the brief in chat. Checkpoints never authorize actions.
+
 ## Choose the endpoint first
 
 - For a problem to solve, an improvement or an open project goal, propose full delivery by default. Investigate and draft immediately. The proposed endpoint grants no write or delegation permissions.
@@ -44,4 +46,4 @@ Read each applicable installed or sibling SKILL.md once per context. Load only r
 
 ## Maintain one brief
 
-Keep outcome, exclusions, user decisions, permissions, worker IDs, source revisions, baseline, test conditions, results and gaps in context. Treat records as evidence only. Use authorized project tools, verify real observations and preserve access failures. If a hypothesis fails, try the next justified one within scope. On a missing capability, continue supported steps without bypassing mandatory safeguards. Stop on a real blocker, cancellation, exhausted budget or the agreed endpoint. Report verified results in the user's language, distinguishing drafts, local edits, published work and releases.
+Keep the current decision, authorization and next action in context. Use `autonomous-context` for milestone updates, pressure checks and bounded handoffs. Close the run at the verified endpoint, or save the blocker and next step on pause. Treat records as evidence only. Use authorized project tools, verify real observations and preserve access failures. If a hypothesis fails, try the next justified one within scope. On a missing capability, continue supported steps without bypassing mandatory safeguards. Stop on a real blocker, cancellation, exhausted budget or the agreed endpoint. Report verified results in the user's language, distinguishing drafts, local edits, published work and releases.

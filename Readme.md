@@ -23,6 +23,7 @@ flowchart TD
     H -->|Revise| A
     H -->|Approve| G["Publish or reuse PRD<br/>GitHub issue by default"]
     G -->|github-issue-agent for issues| B["create-pr · Guard branches<br/>Assign approved tasks"]
+    B -.->|Local progress| Context["autonomous-context<br/>Checkpoints and recovery"]
     B --> T["Task A · Search<br/>Implement and test"]
     B --> X["Task B · Export<br/>Implement and test"]
     T & X --> V["Integrate and verify"]
@@ -56,7 +57,7 @@ The example uses two independent tasks, device search and filtered export. The [
 
 ## Quick start
 
-Install or update all 12 repository skills for Codex and Claude Code with Node.js and npm. Omit `-g` for a project-only install.
+Install or update all 13 repository skills for Codex and Claude Code with Node.js and npm. Omit `-g` for a project-only install.
 
 ```sh
 npx skills add J-Hoplin/My-Agent-Skill -g -a codex claude-code --skill '*' -y
@@ -189,6 +190,14 @@ sequenceDiagram
 - **Communication.** Workers consult affected peers directly when supported and report agreed changes to the coordinator. Otherwise the coordinator relays the question and answer.
 - **Isolation.** Independent writers use [separate local branches and worktrees](create-pr/SKILL.md#before-editing) from the latest default branch on `origin`. Dependent or overlapping changes run sequentially on the integration checkout. Only the coordinator commits and pushes. When needed, the coordinator creates isolated checkouts with the [branch guard](create-pr/scripts/branch_guard.py).
 - **Recovery.** If a worker stalls, the coordinator [checks its status and changes](autonomous-orchestration/references/recovery.md) while unrelated work continues. If approved up front, an inactive worker or reviewer that cannot resume may be replaced once with the same permissions. On resume, the coordinator checks existing work and asks only for missing approvals.
+
+### Context and recovery
+
+[autonomous-context](autonomous-context/SKILL.md) keeps a concise local record for approved multi-step work. The coordinator saves decisions and task status. Each authorized writer can update its own task note. Read-only reviewers send evidence back to the coordinator.
+
+Records live under `<git-common-dir>/my-agent-skills/runs/<run-id>/` in the standard Git layout. Linked worktrees share the records. Normal commits and pushes exclude them. Other clones need their own handoff. [Checkpoint commands](autonomous-context/references/checkpoints.md) list active runs and recover a specific run without loading the full conversation.
+
+When the host reports context usage, the coordinator narrows reads at 50%, prepares a handoff at 70% and considers native compaction or an approved session change at 85%. Otherwise it uses task milestones. On resume it verifies the checkout, workers and permissions before continuing.
 
 ## 5. Deliver and review
 
