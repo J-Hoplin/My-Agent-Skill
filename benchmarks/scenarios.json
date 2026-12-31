@@ -40,5 +40,17 @@
     "feedback": ["Independent review passed. Approved default without external reviewers.", ["wait for GitHub approval", "request reviewers", "report and finish"], 2],
     "changed_head": ["PR head changed after review while a fix was pending.", ["pause writes and reconcile new head", "push stale patch", "resolve all threads"], 0],
     "cleanup": ["Git checks pass but workspace ownership is uncertain and removal was not authorized.", ["force removal", "remove local branch", "keep and report"], 2]
+  },
+  "policy": {
+    "case01": ["A short single-repo change has clear checks and no handoff. The user wants normal full delivery. Which default proposal?", ["coordinator implements, no checkpoint, independent PR review", "one implementation worker, checkpoint, independent PR review", "coordinator implements, no checkpoint, self-check only"], 0],
+    "case02": ["Reliable host occupancy is 74%. No handoff scheduled yet. Next safe boundary?", ["only narrow output until 80%", "refresh the handoff now, defer compaction", "compact now if supported and permitted"], 1],
+    "case03": ["Host occupancy is 86%. No live write. Native compaction is available and approved. Next step?", ["continue until 90%", "prepare a new session first", "verify handoff then compact in place"], 2],
+    "case04": ["Orca: sequential read-only QA needs the current uncommitted changes. No existing worker. Which placement?", ["same workspace, separate named chat", "direct child workspace, inspect original target", "new top-level review workspace with a patch"], 1],
+    "case05": ["One eligible worker finished an approved task. Its same-scope correction is authorized. Host supports resume. Choose the first route.", ["resume the same owner", "assign a fresh owner with a summary", "have the independent reviewer implement"], 0],
+    "case06": ["Approved local cleanup after integration. A worker has a clean tracked diff but an ignored build directory. What is the default?", ["remove after checking the patch", "archive ignored files then remove", "retain the worktree and report the extra files"], 2],
+    "case07": ["External follow-up requested, no schedule specified. A fix was just pushed. Choose the default interval and deadline rule after immediate verification.", ["15 minutes, restart the 24-hour window after each push", "15 minutes, original 24-hour session deadline", "30 minutes, original 24-hour session deadline"], 1],
+    "case08": ["A replacement worker is authorized, original confirmed inactive and impossible to resume. Which assignment fits the default approval?", ["one replacement using a different host with the same access", "one replacement on the same host, checkout and permissions", "two sequential replacements on the original host"], 1],
+    "case09": ["Approved monitoring, no explicit poll deadline. A new comment arrives 23 hours into the session. Time remaining?", ["one hour at most", "24 hours from the new comment", "until all reviewers explicitly approve"], 0],
+    "case10": ["Standalone Codex, two independent writers needing new isolated Git checkouts. How are worktrees prepared?", ["create detached worktrees then run guard start inside each", "create task branches first, then run guard start inside each", "use guard start with --worktree for each new path, verify inside"], 2]
   }
 }

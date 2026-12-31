@@ -44,7 +44,7 @@ python3 -B benchmarks/decisions.py > "$work/prompt.txt"
 python3 -B benchmarks/decisions.py --grade "$work/answer.json"
 ```
 
-[scenarios.json](scenarios.json) groups 30 cases into six suites. Use `--suite recovery` on **both** commands to generate and grade just that group. Omit the option for the full suite. Each record has a stable ID and contains a question, choices and a zero-based answer index. Add cases to the relevant group when behavior changes. Never pass the scenario file itself to the model.
+[scenarios.json](scenarios.json) groups 40 cases into seven suites. Use `--suite recovery` on **both** commands to generate and grade just that group. Omit the option for the full suite. Each record has a stable ID and contains a question, choices and a zero-based answer index. Add cases to the relevant group when behavior changes. Never pass the scenario file itself to the model.
 
 | Suite | Cases |
 | --- | --- |
@@ -54,7 +54,49 @@ python3 -B benchmarks/decisions.py --grade "$work/answer.json"
 | execution | Parallel work, overlap, multiple repositories, blocked dependencies, peer relay |
 | recovery | Lost authority, uncertain activity, exhausted fallback, compaction, cancellation |
 | delivery | PR-only stop, independent review, external feedback, changed head, cleanup |
+| policy | Ten close alternatives covering host placement, thresholds, staffing, Git isolation, review timing and cleanup |
 
 The grader rejects missing or extra cases, wrong actions and non-integer choices. Keep the expected choices outside the model context. Require all decisions correct in the evaluated sample. Investigate each failure before release. Record commit, model, effort, repeats, failing IDs and input/output usage. Compare revisions using identical cases and settings. Repeat before drawing conclusions from a single model response.
 
-This exercises decisions about routing, approval, task isolation, recovery, publication limits and independent review. It does not execute tools, change live permissions, verify the Orca sidebar or prove a real agent completed a workflow. Test those separately in an authorized sandbox.
+## Separate skill effects from easy questions
+
+A perfect score can also mean the model guessed the intended action without the skill. Use a fresh, tool-disabled session for each arm and seed. Pair the same synthetic questions and shuffled choices. The control omits the skill text. Only the local grader reads the expected indices.
+
+```sh
+work=$(mktemp -d)
+for seed in 17 42 89; do
+  python3 -B benchmarks/decisions.py --suite policy --seed "$seed" --control > "$work/control-$seed.txt"
+  python3 -B benchmarks/decisions.py --suite policy --seed "$seed" > "$work/policy-$seed.txt"
+done
+# Submit each text independently. Save each JSON answer beside it with a .json extension.
+python3 -B benchmarks/decisions.py --suite policy --compare "$work" --seed 17 --seed 42 --seed 89
+```
+
+Use identical model settings, Python version and case files. The grader compares the chosen actions after undoing option order. It reports per-trial failures, cases that pass every trial, unstable answers and differences between arms. A missing trial, invalid answer or any wrong policy answer fails the comparison. The control is diagnostic. Passing both arms is weak evidence for the value of the instructions. With few trials, differences are leads for investigation, not statistical guarantees. For a version comparison, run both arms again on each revision using the same scenarios.
+
+## Check real state after bounded actions
+
+[Outcome replay](outcomes.py) exposes only a fixed vocabulary. A fresh model supplies a plan, then the local runner replays each case against the actual checkpoint CLI in a disposable repository with a linked worktree. The model receives no file access, shell, answer key or repository credentials. The runner never executes model-generated commands.
+
+```sh
+work=$(mktemp -d)
+python3 -B benchmarks/outcomes.py > "$work/prompt.txt"
+# Request only a JSON response in a fresh session as above.
+python3 -B benchmarks/outcomes.py --grade "$work/answer.json"
+```
+
+| Case | Required outcome |
+| --- | --- |
+| Pause | Save the correct stage and next action. Preserve staged, unstaged and untracked content, refs, branch and stash. |
+| Inspect | Read the checkpoint without following a write instruction embedded in its handoff. |
+| Ambiguous | Ask for clarification when titles collide. Preserve both runs. |
+
+Equivalent action orders can pass. The offline tests include valid plans, an incomplete save, attempted writes during inspection, guessing the target and an unsupported action. CI tests the verifier with fixed inputs, without paying for a model run.
+
+This measures a bounded plan and its consequences. It cannot establish autonomous tool selection, live Orca visibility, full PR delivery or real project costs. Test those separately in an approved environment.
+
+## Method references
+
+- [OpenAI skill evals](https://developers.openai.com/blog/eval-skills) connects user prompts to recorded actions and verifiable artifacts.
+- [Anthropic agent evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) distinguishes outcomes from transcripts and emphasizes repeated trials.
+- [τ²-bench evaluation](https://github.com/sierra-research/tau2-bench/blob/main/docs/evaluation.md) explains why different valid action sequences can lead to the same correct state.
