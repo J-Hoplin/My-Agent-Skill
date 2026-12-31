@@ -242,3 +242,7 @@ The final report includes the PRD location, task outcomes, tests, PR URL, verifi
 
 - [Resource cleanup](autonomous-orchestration/references/finish.md) checks ownership and pending work before releasing approved resources. The Git preflight only inspects a specific worktree. It never deletes files or closes sessions.
 - [Usage measurement](autonomous-context/references/usage.md) reports aggregate token counts from explicitly selected provider logs and a time range. Compare similar completed tasks, count Orca sessions only once and include handoff overhead.
+
+## Regression checks
+
+Run `python3 -B -m unittest discover -s tests -v` with Git and Python 3.9+. The same offline suite runs on pull requests and pushes to main. It checks CLI behavior, skill discovery, documentation links and seven recovery workloads covering scale, concurrency, dependencies, multiple repositories and interrupted work. A separate 30-case exercise checks agent decisions across six scenarios. See [benchmark baselines and model evaluation](benchmarks/README.md) for limits, release checks and instructions for comparing agent decisions.

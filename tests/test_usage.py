@@ -19,10 +19,10 @@ class UsageTest(unittest.TestCase):
         file.write_text("".join(json.dumps(row) + "\n" for row in rows))
         return str(file)
 
-    def measure(self, *args, error=False):
+    def measure(self, *args, error=False, start=0, stop=1):
         result = subprocess.run([sys.executable, str(SCRIPT),
-                                 "--since", "2026-12-01T09:00:00+09:00",
-                                 "--until", "2026-12-01T10:00:00+09:00", *args],
+                                 "--since", f"2026-12-01T0{start}:00:00Z",
+                                 "--until", f"2026-12-01T0{stop}:00:00Z", *args],
                                 text=True, capture_output=True)
         self.assertNotIn("PRIVATE", result.stdout + result.stderr)
         self.assertEqual(result.returncode, 2 if error else 0, result.stderr)
@@ -61,3 +61,29 @@ class UsageTest(unittest.TestCase):
         self.measure("--claude", self.write("empty", []), error=True)
         self.measure("--claude", self.write("bad", [{"type": "assistant", "message": {
             "id": "PRIVATE", "usage": {"input_tokens": 8}}}]), error=True)
+
+    def test_claude_stream_belongs_to_first_interval_across_files(self):
+        def event(key, t, output):
+            return {"type": "assistant", "timestamp": t,
+                    "message": {"id": key, "usage": {
+                        "input_tokens": 100, "cache_read_input_tokens": 200,
+                        "cache_creation_input_tokens": 0, "output_tokens": output}}}
+
+        first = self.write("first", [event("m1", "2026-12-01T09:59:59+09:00", 5)])
+        last = self.write("last", [event("m1", "2026-12-01T01:00:01Z", 10),
+                                   event("m2", "2026-12-01T01:00:00Z", 2)])
+
+        def interval(start, stop, *paths):
+            files = [arg for p in paths for arg in ("--claude", p)]
+            return self.measure(*files, start=start, stop=stop)["combined"]
+        left = interval(0, 1, last, first)
+        right = interval(1, 2, first, last)
+        whole = interval(0, 2, first, last)
+        self.assertEqual((left["total"], right["total"]), (310, 302))
+        self.assertEqual({k: left[k] + right[k] for k in whole}, whole)
+
+
+        split = self.write("split", [event("m1", "2026-12-01T00:59:59Z", 5),
+                                     event("m1", "2026-12-01T01:00:01Z", 10)])
+        self.assertEqual(interval(0, 1, split)["total"], 310)
+        self.assertEqual(interval(1, 2, split)["total"], 0)

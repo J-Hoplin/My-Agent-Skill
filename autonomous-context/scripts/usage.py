@@ -77,19 +77,26 @@ def records(path, provider):
 
 def measure(paths, provider, since, until):
     unique = {}
+    messages = {}
     for path in paths:
         found = False
         for key, stamp, usage in records(path, provider):
-            if since <= stamp < until:
+            if provider == "claude":
+                # A streamed reply can span files and buckets. Assign it once,
+                # using the first observed timestamp and largest cumulative sample.
                 found = True
-                prior = unique.get(key)
-                if prior and provider == "codex" and prior != usage:
+                first, peak = messages.get(key, (stamp, usage))
+                messages[key] = min(first, stamp), max(peak, usage, key=lambda v: (sum(v), v))
+            elif since <= stamp < until:
+                found = True
+                if key in unique and unique[key] != usage:
                     raise ValueError("Conflicting Codex records")
-                if not prior or sum(usage) > sum(prior):
-                    unique[key] = usage
+                unique[key] = usage
         if not found:
             raise ValueError("No matching usage in a selected file. Verify interval and schema.")
-    fresh, created, cache, output = map(sum, zip(*unique.values()))
+    if provider == "claude":
+        unique = {k: v for k, (stamp, v) in messages.items() if since <= stamp < until}
+    fresh, created, cache, output = (map(sum, zip(*unique.values())) if unique else (0, 0, 0, 0))
     return dict(calls=len(unique), input=fresh + created + cache, cache_read=cache,
                 output=output, total=fresh + created + cache + output,
                 excluding_cache_reads=fresh + created + output)
