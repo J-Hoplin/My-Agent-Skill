@@ -86,3 +86,30 @@ class WorktreeTest(unittest.TestCase):
         self.git(self.repo, "switch", "--detach")
         self.guard(self.repo, "start", "search", "--worktree", str(path), blocked=True)
         self.assertFalse(path.exists())
+
+    def test_cleanup_preflight_is_read_only_and_conservative(self):
+        check = GUARD.parents[2] / "autonomous-orchestration/scripts/check_cleanup.py"
+        worker = self.root / "worker"
+        self.guard(self.repo, "start", "search", "--worktree", str(worker))
+        base = self.git(worker, "rev-parse", "HEAD")
+
+        def preflight(path=worker, name="Tester/search"):
+            return subprocess.run([sys.executable, str(check), str(path), name, base],
+                                  cwd=self.repo, env=self.env, capture_output=True).returncode
+
+        self.assertEqual(preflight(), 0)
+        self.assertNotEqual(preflight(self.repo), 0)
+        self.assertNotEqual(preflight(name="Tester/wrong"), 0)
+        self.git(self.repo, "worktree", "lock", str(worker))
+        self.assertNotEqual(preflight(), 0)
+        self.git(self.repo, "worktree", "unlock", str(worker))
+        (worker / "local.txt").write_text("keep")
+        self.assertNotEqual(preflight(), 0)
+        (self.repo / ".git/info/exclude").write_text("local.txt\n")
+        self.assertEqual(self.git(worker, "status", "--porcelain"), "")
+        self.assertNotEqual(preflight(), 0)
+        self.assertEqual((worker / "local.txt").read_text(), "keep")
+        (worker / "local.txt").unlink()
+        self.commit(worker, "worker only")
+        self.assertNotEqual(preflight(), 0)
+        self.assertTrue(worker.exists())

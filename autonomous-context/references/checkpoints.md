@@ -26,6 +26,17 @@ python3 "$CP" show "$RUN" handoff
 - `brief.md`, `decisions.md` and `handoff.md` are compact snapshots. Each note replaces the previous content, so retain applicable decisions. Write notes before advancing state. Only state saves advance the revision. Each file is replaced atomically. After an interruption reconcile files with actual work. A busy lock or rejected revision requires inspection before retry.
 - Finish by saving stage `complete` after all tasks are done or cancelled. Use `list --all` to find closed runs. Never mark an unresolved blocker complete.
 
+## Compact recovery
+
+```sh
+python3 "$CP" resume "$RUN"
+python3 "$CP" resume "$RUN" --include review --include api
+```
+
+Use actual task IDs. The read-only view returns the brief, decisions and handoff if present, unfinished tasks, their transitive dependencies and any explicitly included records. Set `"retain":true` on a task when its result matters beyond completion, especially independent review SHAs, shared contracts, unresolved risks and integration evidence. Other terminal tasks appear as ID and status only. An omitted result supplies no proof. Use `--include` for relevant IDs or `show` for full state and specific notes. Reconcile the open and omitted IDs with the roster. Confirm indirect dependencies, prior review decisions and revision changes against live evidence before acting.
+
+No-op saves with unchanged HEAD preserve the current revision. Always use the revision returned by the last successful save. Rewriting an identical note leaves the file untouched.
+
 ## Task notes
 
 Only use the assigned ID. Send the coordinator a short result even if saving fails. Shared ownership is an instruction to agents, not OS-level isolation.

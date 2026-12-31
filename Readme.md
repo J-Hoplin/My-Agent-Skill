@@ -23,7 +23,7 @@ flowchart TD
     H -->|Revise| A
     H -->|Approve| G["Publish or reuse PRD<br/>GitHub issue by default"]
     G -->|github-issue-agent for issues| B["create-pr · Guard branches<br/>Assign approved tasks"]
-    B -.->|Local progress| Context["autonomous-context<br/>Checkpoints and recovery"]
+    B -.->|When useful| Context["autonomous-context<br/>Checkpoints and recovery"]
     B --> T["Task A · Search<br/>Implement and test"]
     B --> X["Task B · Export<br/>Implement and test"]
     T & X --> V["Integrate and verify"]
@@ -119,6 +119,18 @@ flowchart TD
 | “Operators need filtered exports.” | [autonomous-planning](autonomous-planning/SKILL.md) compares needs with existing issues and released behavior. | Separate requirements from implementation tasks and define a check for each outcome. |
 | “Operators can’t find the export action.” | [ux-improvement-workflow](ux-improvement-workflow/SKILL.md) examines the screen, users, decisions and visibility of key information. | For design work, inspect `DESIGN.md` and Screenrove references. Confirm the direction before updating the system. Build a mockup only on request. |
 
+### How much coordination does a task need?
+
+The coordinator proposes the smallest plan that meets your goal. An approved independent review remains separate even when the coordinator implements a small change.
+
+| Mode | Example | Default |
+| --- | --- | --- |
+| Focused | Correct a label and check the screen | Coordinator implements directly. Keep progress in chat. |
+| Standard | Add an export with API and UI changes | Keep related edits with one owner. Save milestones if a handoff is likely. |
+| Coordinated | Link registration, inventory and control services | Parallelize independent tasks and checkpoint dependencies. Other repositories send their results to the coordinator. |
+
+The mode can change when dependencies emerge. Additional agents, expanded permissions and resource removal need approval.
+
 ## 3. Approve the PRD and plan
 
 [hoplin-prd-writer](hoplin-prd-writer/SKILL.md) prepares a Korean PRD by default. The coordinator keeps implementation details and acceptance checks in a separate task plan.
@@ -193,9 +205,11 @@ sequenceDiagram
 
 ### Context and recovery
 
-[autonomous-context](autonomous-context/SKILL.md) keeps a concise local record for approved multi-step work. The coordinator saves decisions and task status. Each authorized writer can update its own task note. Read-only reviewers send evidence back to the coordinator.
+[autonomous-context](autonomous-context/SKILL.md) keeps a concise local record when checkpointing is approved. The coordinator saves decisions and task status. Each authorized writer can update its own task note. Read-only reviewers send evidence back to the coordinator.
 
 Records live under `<git-common-dir>/my-agent-skills/runs/<run-id>/` in the standard Git layout. Linked worktrees share the records. Normal commits and pushes exclude them. Other clones need their own handoff. [Checkpoint commands](autonomous-context/references/checkpoints.md) list active runs and recover a specific run without loading the full conversation.
+
+The compact `resume` view includes open tasks, transitive dependencies, retained evidence and summaries. Completed records stay available by ID. For example, include an earlier review with `--include review` when the task ID is `review`. Check live Git and worker state before acting.
 
 When the host reports context usage, the coordinator narrows reads at 50%, prepares a handoff at 70% and considers native compaction or an approved session change at 85%. Otherwise it uses task milestones. On resume it verifies the checkout, workers and permissions before continuing.
 
@@ -223,3 +237,8 @@ flowchart TD
 [pr-review-loop](pr-review-loop/SKILL.md) finishes after independent review by default in this workflow. If requested, [external follow-up](pr-review-loop/references/external-review.md) runs in the active session every 15 minutes for up to 24 hours by default. Merge and deployment require separate permission.
 
 The final report includes the PRD location, task outcomes, tests, PR URL, verified commit, review findings and remaining risks. For a requested team handoff, [share-note-writer](share-note-writer/SKILL.md) uses completed work and the task’s `spec.md`.
+
+### After delivery
+
+- [Resource cleanup](autonomous-orchestration/references/finish.md) checks ownership and pending work before releasing approved resources. The Git preflight only inspects a specific worktree. It never deletes files or closes sessions.
+- [Usage measurement](autonomous-context/references/usage.md) reports aggregate token counts from explicitly selected provider logs and a time range. Compare similar completed tasks, count Orca sessions only once and include handoff overhead.
