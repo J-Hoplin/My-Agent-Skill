@@ -1,0 +1,13 @@
+{
+  "resume_bytes": {
+    "6": 920,
+    "24": 1350,
+    "48": 1930,
+    "parallel": 2000,
+    "chain": 2860,
+    "multi_repo": 1080,
+    "interrupted": 500
+  },
+  "skill_bytes": 97000,
+  "workflow_entry_bytes": 18000
+}

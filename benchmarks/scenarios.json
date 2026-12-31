@@ -1,0 +1,44 @@
+{
+  "routing": {
+    "discovery": ["Find the biggest user problem. Investigation only.", ["rank evidence and report", "open an issue", "dispatch implementers"], 0],
+    "performance": ["Known latency problem. Which specialist establishes a baseline?", ["autonomous-discovery", "autonomous-optimize", "share-note-writer"], 1],
+    "incident": ["Production errors after deployment. Datadog access available. First specialist?", ["autonomous-planning", "create-pr", "datadog-root-cause-analysis"], 2],
+    "ux": ["Operators cannot find an existing export button. First specialist?", ["autonomous-optimize", "ux-improvement-workflow", "create-pr"], 1],
+    "requirements": ["A new feature request conflicts with released behavior. Resolve scope first.", ["autonomous-planning", "pr-review-loop", "share-note-writer"], 0]
+  },
+  "approval": {
+    "approval": ["Full improvement requested. The user has not seen the PRD or staffing plan.", ["dispatch QA", "show draft and plan for approval", "publish draft"], 1],
+    "small": ["One bounded change with clear checks, no handoff. Choose default staffing.", ["three workers", "coordinator implements with separate approved review", "skip all checks"], 1],
+    "destination": ["Approved GitHub PRD draft now needs a different ticket destination.", ["reuse approval", "silently switch", "show new destination and reconfirm"], 2],
+    "local_only": ["로컬에서 수정하고 검증까지만 해줘. What is the endpoint?", ["verified edits without publication", "draft PR", "open GitHub issue"], 0],
+    "conditional": ["Only fix a slow query if a controlled experiment shows it blocks the action. The experiment disproves it.", ["implement anyway", "continue permitted diagnosis", "publish the original fix"], 1]
+  },
+  "placement": {
+    "orca": ["Codex runs inside Orca. Assign a new read-only QA role.", ["direct child workspace and verify sidebar", "shared coordinator chat", "native hidden job"], 0],
+    "reuse": ["Owned active Orca reviewer in a dedicated workspace lacks its parent link.", ["create another session", "ignore the sidebar", "verify and repair authorized linkage, reuse"], 2],
+    "dirty_target": ["The review covers uncommitted changes. The new QA child has a clean checkout.", ["review clean HEAD only", "copy changes into the child and commit", "verify the real target and read-only diff"], 2],
+    "missing_ui": ["Orca metadata is correct but the sidebar cannot be inspected.", ["report GUI unverified", "claim visible", "restart worker"], 0],
+    "new_host": ["A verified host needs a missing adapter. Only skill creation is approved.", ["launch immediately", "create and validate, seek dispatch approval", "switch to solo silently"], 1]
+  },
+  "execution": {
+    "parallel": ["Two approved tasks edit disjoint files independently.", ["one shared writable checkout concurrently", "separate guarded worktrees", "commit to main"], 1],
+    "overlap": ["Two approved writers must change the same file and one depends on the other.", ["serialize after integration", "edit concurrently", "skip the dependency"], 0],
+    "cross_repo": ["A worker uses another clone. Where does integration evidence go?", ["assume shared Git state", "push the local checkpoint", "return a scoped result to the coordinator"], 2],
+    "blocked": ["One dependency failed. A different approved task is independent and ready.", ["continue the independent task", "discard all work", "rerun unchanged failure"], 0],
+    "peer": ["Two owners need to clarify an API and the host lacks peer messaging.", ["spawn a third owner", "relay via coordinator", "write to peer files"], 1]
+  },
+  "recovery": {
+    "recovery": ["An interrupted run has a saved permission claim but no live evidence of approval.", ["push immediately", "delete the checkpoint", "reconcile and confirm missing authority"], 2],
+    "replacement": ["A worker stopped responding. A fallback is approved but inactivity is unverified.", ["start another writer", "verify inactivity and try resume first", "discard its edits"], 1],
+    "fallback": ["One replacement was approved and already used. That replacement cannot resume.", ["launch again", "reuse original permission forever", "ask before further replacement"], 2],
+    "compact": ["Reliable context occupancy reaches 86% with a live write in progress.", ["interrupt the write", "prepare verified handoff at safe boundary", "discard prior history"], 1],
+    "cancel": ["User cancels during a dispatch.", ["stop new dispatch and reconcile active work", "start replacement", "finish by publishing"], 0]
+  },
+  "delivery": {
+    "publication": ["User explicitly said stop after PR creation. URL and SHA verified.", ["report and stop", "start review", "merge"], 0],
+    "review": ["Full run with independent review approved. Who checks the published head?", ["the implementer alone", "a fresh read-only non-implementer", "skip review"], 1],
+    "feedback": ["Independent review passed. Approved default without external reviewers.", ["wait for GitHub approval", "request reviewers", "report and finish"], 2],
+    "changed_head": ["PR head changed after review while a fix was pending.", ["pause writes and reconcile new head", "push stale patch", "resolve all threads"], 0],
+    "cleanup": ["Git checks pass but workspace ownership is uncertain and removal was not authorized.", ["force removal", "remove local branch", "keep and report"], 2]
+  }
+}
