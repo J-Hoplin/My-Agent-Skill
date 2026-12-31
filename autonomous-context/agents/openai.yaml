@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autonomous Context"
+  short_description: "Save task progress and resume across worktrees"
+  default_prompt: "Use $autonomous-context to find the matching local run and summarize what remains before resuming."

@@ -23,6 +23,8 @@ Split by independently verifiable outcome. Default to one owner per task across 
 
 Name visible workers by task ID and outcome. Propose each owner, dependencies, write boundaries, workspace and completion check. Include review and rechecks where applicable. Explicitly propose one replacement per assignment if the original worker or reviewer cannot resume. Apply the [replacement rules](references/recovery.md) only if approved. Show the host, concurrency and actions reserved for the coordinator. Combine this with the workflow's draft and publication approval where possible. Offer changes and a single-agent option. Wait for approval before assigning work, dispatch or worktree creation. Reuse explicit approvals for the same plan. Ask again for workers outside the approved roster and fallbacks, scope changes or expanded permissions. Silence and worker requests grant nothing.
 
+For checkpointed workflows, pass the `autonomous-context` run ID and assigned task ID. Give workers only relevant requirements and references. Writers may update their own task note when authorized. Read-only roles return findings without writing. The coordinator alone updates shared state at material transitions and records integration evidence before releasing dependent work.
+
 ## Coordinate across tasks
 
 Include these rules and the relevant peer IDs in each assignment. Keep the independent reviewer outside implementation discussions.
